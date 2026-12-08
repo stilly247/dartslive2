@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.gate{max-width:420px;margin:24px auto}
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.f{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.f .w{grid-column:1/-1}
+.colour{display:flex;gap:8px;align-items:center}.colour input[type=color]{width:56px;padding:2px;flex:none}
+.logo{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.logo img{height:64px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.bl{display:grid;gap:10px}
+.br{display:grid;grid-template-columns:60px minmax(0,1.4fr) minmax(0,1fr) auto;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:14px}
+.br .id{font:700 30px "Barlow Condensed",sans-serif;align-self:center;text-align:center}
+.br .bt{display:flex;gap:6px;flex-wrap:wrap}
+.br small{display:block;font-size:12px;margin-top:2px}
+.links code{display:block;background:var(--soft);padding:6px 10px;border-radius:8px;margin:4px 0 10px;overflow-wrap:anywhere;font-size:14px}
+.ok{color:var(--ok);font-size:14px;min-height:20px}
+@media(max-width:760px){.grid2,.f{grid-template-columns:minmax(0,1fr)}.br{grid-template-columns:44px minmax(0,1fr)}.br .bt,.br label:nth-of-type(2){grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="top"><img data-logo alt="" hidden><div class="t"><b>Admin</b><span><span data-club>DartsLive</span> · DartsLive settings</span></div><a class="btn" href="index.html">Boards</a><button id="lockBtn" class="hide">Lock</button></header>
+<main class="wrap">
+ <div class="note hide" id="setupNote">This site isn't connected to its database yet. Add your Supabase URL and key to <b>config.js</b> (see README).</div>
+ <form class="card gate hide" id="gate"><h2 id="gTitle">Admin PIN</h2><p class="mute" id="gText">Enter the admin PIN.</p>
+  <input id="apin" type="password" autocomplete="current-password" aria-label="Admin PIN"><input id="apin2" type="password" class="hide" style="margin-top:8px" placeholder="Type it again" autocomplete="new-password" aria-label="Repeat admin PIN">
+  <div class="err" id="gErr"></div><button class="pri" style="width:100%" type="submit" id="gBtn">Open admin</button></form>
+
+ <div id="adm" class="hide">
+  <div class="grid2">
+   <form class="card" id="clubForm"><h3>Club</h3>
+    <div class="f">
+     <label class="w">Short name (shown on screens)<input id="cName" maxlength="40"></label>
+     <label class="w">Full name<input id="cFull" maxlength="80"></label>
+     <label>Club colour<div class="colour"><input type="color" id="cCol"><input id="cColT" maxlength="7"></div></label>
+     <label>Accent colour<div class="colour"><input type="color" id="cAcc"><input id="cAccT" maxlength="7"></div></label>
+     <label class="w">Website<input id="cWeb" type="url" placeholder="https://"></label>
+     <div class="w"><label>Logo</label><div class="logo"><img id="cLogo" alt="Club logo" hidden><input type="file" id="cFile" accept="image/png,image/jpeg,image/webp" style="max-width:260px"><button type="button" class="ghost" id="cNoLogo">Remove logo</button></div></div>
+    </div>
+    <div class="ok" id="clubOk"></div><button class="pri" type="submit">Save club</button>
+   </form>
+   <div class="card links"><h3>Links</h3><p class="mute" style="margin-top:0">Big screens need no sign-in. Scorers need the board PIN.</p><div id="links"></div>
+    <h3 style="margin-top:14px">Change admin PIN</h3>
+    <form id="pinForm" class="f"><label>New PIN<input id="nPin" type="password" autocomplete="new-password"></label><label>Again<input id="nPin2" type="password" autocomplete="new-password"></label><div class="w"><div class="ok" id="pinOk"></div><button class="ghost" type="submit">Change PIN</button></div></form>
+   </div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Boards</h3><p class="mute" style="margin-top:0">Set a PIN of 4 or more digits for each board. Leave PIN blank to keep the current one.</p>
+   <div class="bl" id="bl"></div>
+   <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="acc" id="addBoard">Add board</button></div><div class="ok" id="bOk"></div>
+  </div>
+ </div>
+</main>
+<footer class="foot">Powered by <b>DartsLive</b> · © 2026 Adrian Stillwell</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+{
+const {esc,$}=DL;let A='',first=false,logo=undefined,boards=[];
+const flash=(id,t,bad)=>{const e=$(id);e.textContent=t;e.style.color=bad?'var(--red)':'';setTimeout(()=>{if(e.textContent===t)e.textContent=''},4000)};
+async function gate(){first=await DL.rpc('admin_needs_setup',{});
+  $('gTitle').textContent=first?'Create an admin PIN':'Admin PIN';$('gText').textContent=first?'First time here. Choose an admin PIN (4+ characters) to protect these settings.':'Enter the admin PIN.';
+  $('apin2').classList.toggle('hide',!first);$('gBtn').textContent=first?'Create PIN':'Open admin';$('gate').classList.remove('hide');$('apin').focus()}
+$('gate').addEventListener('submit',async e=>{e.preventDefault();const p=$('apin').value;$('gErr').textContent='';
+  try{if(first){if(p.length<4){$('gErr').textContent='Use at least 4 characters.';return}if(p!==$('apin2').value){$('gErr').textContent='The two PINs don’t match.';return}
+      if(!await DL.rpc('admin_setup',{p_new:p})){$('gErr').textContent='An admin PIN has already been set.';return gate()}}
+    if(!await DL.rpc('admin_check',{p_admin:p})){$('gErr').textContent='Wrong PIN.';return}
+    A=p;$('apin').value=$('apin2').value='';$('gate').classList.add('hide');$('adm').classList.remove('hide');$('lockBtn').classList.remove('hide');open()}catch(err){$('gErr').textContent=err.message}});
+$('lockBtn').onclick=()=>{A='';$('adm').classList.add('hide');$('lockBtn').classList.add('hide');gate()};
+
+async function open(){const c=await DL.club()||{};
+  $('cName').value=c.name||'';$('cFull').value=c.full_name||'';$('cWeb').value=c.website||'';
+  pair('cCol','cColT',c.colour||'#5a2a82');pair('cAcc','cAccT',c.accent||'#e6b33c');
+  logo=undefined;$('cLogo').hidden=!c.logo;if(c.logo)$('cLogo').src=c.logo;
+  await loadBoards()}
+function pair(a,b,v){$(a).value=v;$(b).value=v;$(a).oninput=()=>{$(b).value=$(a).value;preview()};$(b).oninput=()=>{if(/^#[0-9a-f]{6}$/i.test($(b).value)){$(a).value=$(b).value;preview()}}}
+const preview=()=>DL.applyBrand({name:$('cName').value,colour:$('cCol').value,accent:$('cAcc').value,logo:logo===undefined?$('cLogo').src:logo});
+$('cFile').onchange=()=>{const f=$('cFile').files[0];if(!f)return;const img=new Image();img.onload=()=>{const k=Math.min(1,256/Math.max(img.width,img.height)),cv=document.createElement('canvas');
+  cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);logo=cv.toDataURL('image/png');$('cLogo').src=logo;$('cLogo').hidden=false;URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)};
+$('cNoLogo').onclick=()=>{logo='';$('cLogo').hidden=true;$('cFile').value=''};
+$('clubForm').addEventListener('submit',async e=>{e.preventDefault();const p={name:$('cName').value.trim(),full_name:$('cFull').value.trim(),colour:$('cCol').value,accent:$('cAcc').value,website:$('cWeb').value.trim()};
+  if(logo!==undefined)p.logo=logo;
+  try{if(await DL.rpc('admin_save_club',{p_admin:A,p})){flash('clubOk','Saved.');DL.store.del('dl-club');open()}else flash('clubOk','Wrong admin PIN – lock and sign in again.',1)}catch(err){flash('clubOk',err.message,1)}});
+$('pinForm').addEventListener('submit',async e=>{e.preventDefault();const a=$('nPin').value;if(a.length<4)return flash('pinOk','Use at least 4 characters.',1);if(a!==$('nPin2').value)return flash('pinOk','The two PINs don’t match.',1);
+  try{if(await DL.rpc('admin_save_club',{p_admin:A,p:{new_admin:a}})){A=a;$('nPin').value=$('nPin2').value='';flash('pinOk','Admin PIN changed.')}}catch(err){flash('pinOk',err.message,1)}});
+
+async function loadBoards(){boards=await DL.rpc('admin_boards',{p_admin:A})||[];
+  $('bl').innerHTML=boards.map(b=>`<div class="br" data-id="${b.id}"><div class="id">${b.id}</div>
+   <label>Name<input data-f="name" value="${esc(b.name)}" maxlength="30"></label>
+   <label>New PIN<input data-f="pin" inputmode="numeric" autocomplete="off" placeholder="${b.has_pin?'Unchanged':'Not set'}"><small style="color:${b.has_pin?'var(--ok)':'var(--red)'}">${b.has_pin?'PIN set':'No PIN – can’t score yet'}</small></label>
+   <div class="bt"><button class="pri" data-a="save">Save</button><button class="ghost" data-a="active">${b.active?'Hide':'Show'}</button><button class="ghost" data-a="clear">Clear screen</button><button class="ghost" data-a="del">Delete</button></div></div>`).join('')||'<p class="mute">No boards yet.</p>';
+  const base=DL.base();
+  $('links').innerHTML=`<b>Tablets</b> – open on each tablet and pick its board<code>${esc(base+'score.html')}</code><b>All boards on one TV</b><code>${esc(base+'tv.html')}</code>`+boards.filter(b=>b.active).map(b=>`<b>${esc(b.name)}</b> – big screen<code>${esc(base+'tv.html?board='+b.id)}</code>scorer<code>${esc(base+'score.html?board='+b.id)}</code>`).join('')}
+$('bl').addEventListener('click',async e=>{const btn=e.target.closest('button');if(!btn)return;const row=btn.closest('.br'),id=+row.dataset.id,b=boards.find(x=>x.id===id),a=btn.dataset.a;
+  const name=row.querySelector('[data-f=name]').value.trim(),pin=row.querySelector('[data-f=pin]').value.trim();
+  try{
+   if(a==='save'){if(pin&&pin.length<4)return flash('bOk','PINs need 4 or more digits.',1);await DL.rpc('admin_save_board',{p_admin:A,p_id:id,p_name:name,p_pin:pin||null,p_active:null});flash('bOk',(name||b.name)+' saved.')}
+   if(a==='active'){await DL.rpc('admin_save_board',{p_admin:A,p_id:id,p_name:null,p_pin:null,p_active:!b.active})}
+   if(a==='clear'){await DL.rpc('admin_clear_board',{p_admin:A,p_id:id});flash('bOk',b.name+' screen cleared.')}
+   if(a==='del'){if(btn.textContent!=='Sure?'){btn.textContent='Sure?';setTimeout(()=>btn.textContent='Delete',3000);return}await DL.rpc('admin_delete_board',{p_admin:A,p_id:id});flash('bOk',b.name+' deleted.')}
+   await loadBoards()}catch(err){flash('bOk',err.message,1)}});
+$('addBoard').onclick=async()=>{const id=boards.reduce((m,b)=>Math.max(m,b.id),0)+1;try{await DL.rpc('admin_save_board',{p_admin:A,p_id:id,p_name:'Board '+id,p_pin:null,p_active:true});await loadBoards()}catch(err){flash('bOk',err.message,1)}};
+
+(async()=>{if(!DL.ok){$('setupNote').classList.remove('hide');return}DL.club();try{await gate()}catch(e){$('setupNote').textContent='Couldn’t reach the database: '+e.message;$('setupNote').classList.remove('hide')}})();
+}
+</script>
+</body>
+</html>

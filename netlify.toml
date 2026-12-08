@@ -1,17 +1,12 @@
 [build]
-  command = "npm run build"
-  publish = "dist"
+  # Plain HTML site: no build step. This overrides any build command set in the Netlify dashboard.
+  command = "echo DartsLive needs no build"
+  publish = "."
 
-[build.environment]
-  NODE_VERSION = "24"
-
-# SPA routes only — /api/* is served by the Netlify Server.
-[[redirects]]
-  from = "/new"
-  to = "/index.html"
-  status = 200
-
-[[redirects]]
-  from = "/m/*"
-  to = "/index.html"
-  status = 200
+# Always fetch the latest pages and scripts, so tablets and TVs pick up updates
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

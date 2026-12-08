@@ -1,0 +1,45 @@
+/* DartsLive · © 2026 Adrian Stillwell
+   Club colour (--c) and accent (--a) are set from the club's settings. */
+:root{--c:#5a2a82;--a:#e6b33c;--bg:#f5f2f8;--card:#fff;--ink:#1b1222;--mute:#665a70;--line:#e2dae9;--soft:#efe8f5;--red:#d4232c;--ok:#1a8a4a}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+.num{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 14px;-webkit-tap-highlight-color:transparent}
+input,select{min-height:46px;padding:8px 12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+a{color:var(--c)}
+[hidden],.hide{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(3vw,12px) 40px}
+
+/* header */
+.top{background:var(--c);color:#fff;padding:10px max(3vw,12px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top img{height:44px;width:auto;border-radius:6px;background:#fff;padding:2px}
+.top .t{flex:1;line-height:1.1}
+.top .t b{display:block;font:700 26px/1.05 "Barlow Condensed",sans-serif}
+.top .t span{font-size:13px;opacity:.85}
+.top button,.top a.btn{background:rgba(255,255,255,.16);color:#fff;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px}
+.foot{text-align:center;color:var(--mute);font-size:13px;padding:20px 12px 30px}
+.foot b{color:var(--c)}
+
+/* common pieces */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+h2{margin:0 0 6px;font:700 32px/1.05 "Barlow Condensed",sans-serif}
+h3{margin:0 0 8px;font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.mute{color:var(--mute)}
+.pri{background:var(--c);color:#fff}
+.acc{background:var(--a);color:#1b1222;font-weight:600}
+.ghost{background:var(--soft)}
+.err{color:var(--red);font-size:14px;min-height:20px}
+label{display:block;font-size:14px;color:var(--mute)}
+label input,label select{margin-top:4px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+.seg{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}.seg button{flex:1;background:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--c);color:#fff}
+.note{background:#fff7e0;border:1px solid #f0dc9c;border-radius:12px;padding:12px 14px;font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

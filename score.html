@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Scorer</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+input{user-select:text;-webkit-user-select:text}
+.sync{font-size:13px;display:flex;align-items:center;gap:6px}
+.sync i{width:10px;height:10px;border-radius:50%;background:#bbb;display:inline-block}
+.sync.ok i{background:#3ddc84}.sync.bad i{background:var(--red)}
+.gate{max-width:420px;margin:24px auto}
+.picks{display:grid;gap:10px}.picks a{display:flex;align-items:center;justify-content:center;min-height:64px;border-radius:14px;text-decoration:none;font:700 28px "Barlow Condensed",sans-serif}
+.gate input{font-size:32px;text-align:center;letter-spacing:8px}
+.setup{max-width:600px;margin:12px auto}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);margin:6px 0}.chk input{width:22px;height:22px;min-height:0;margin:0}
+.go{width:100%;font:700 26px "Barlow Condensed",sans-serif;min-height:56px;margin-top:10px}
+/* scoreboard */
+.board{display:grid;gap:10px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.pl{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:12px 14px;position:relative}
+.pl.on{border-color:var(--a);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.pl.on::before{content:"";position:absolute;left:14px;top:-3px;width:52px;height:6px;border-radius:0 0 4px 4px;background:var(--a)}
+.pl .nm{font-weight:600;display:flex;justify-content:space-between;gap:8px;white-space:nowrap;overflow:hidden}
+.pl .nm span:first-child{overflow:hidden;text-overflow:ellipsis}
+.pl .ls{color:var(--mute);font-size:14px}
+.pl .rem{font-size:clamp(56px,10vw,110px);margin:6px 0 2px}
+.pl.on .rem{color:var(--c)}
+.pl .co{min-height:24px;font:600 20px "Barlow Condensed",sans-serif;color:var(--ok)}
+.pl .av{font-size:13px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap}
+.st{font-size:12px;color:#fff;background:var(--c);border-radius:6px;padding:1px 6px}
+@media(max-width:600px){.board.many{grid-template-columns:repeat(2,minmax(0,1fr))}.board.many .rem{font-size:52px}}
+/* entry */
+.entry{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.disp{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border-radius:12px;padding:8px 14px;margin-bottom:8px}
+.disp .who{font-size:15px;color:var(--mute)}.disp .val{font-size:56px}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.keys button{background:var(--soft);font:700 32px "Barlow Condensed",sans-serif;min-height:62px}
+.keys button:active,.quick button:active{transform:scale(.97)}
+.keys .ok{background:var(--c);color:#fff}.keys .sm{font-size:20px}
+.quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.quick button{background:#fff;border:1px solid var(--line);font:700 22px "Barlow Condensed",sans-serif;padding:0}
+.acts{display:flex;gap:8px;margin-top:8px}.acts button{flex:1;background:#fff;border:1px solid var(--line);font-size:14px}
+.side{display:flex;flex-direction:column;gap:12px}
+.hist{max-height:260px;overflow:auto}.b{color:var(--red)}
+@media(min-width:761px){.keys button{min-height:80px;font-size:40px}.quick button{min-height:56px;font-size:26px}}
+@media(max-width:760px){.entry{grid-template-columns:minmax(0,1fr)}}
+/* link + dialogs */
+.link{background:var(--soft);padding:10px max(3vw,12px);display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.link code{font-size:15px;background:#fff;padding:6px 10px;border-radius:8px;overflow-wrap:anywhere}
+.ov{position:fixed;inset:0;background:rgba(10,4,16,.6);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg{background:#fff;border-radius:20px;padding:22px;max-width:440px;width:100%;text-align:center}
+.dlg p{margin:0 0 16px;color:var(--mute)}
+.dlg .bt{display:flex;gap:8px}.dlg .bt button{flex:1;background:var(--soft);font:700 22px "Barlow Condensed",sans-serif;min-height:54px}
+.dlg .bt button:last-child{background:var(--c);color:#fff}
+</style>
+</head>
+<body>
+<header class="top"><img data-logo alt="" hidden><div class="t"><b id="bname">Scorer</b><span><span data-club>DartsLive</span> · <span id="meta">DartsLive scorer</span></span></div>
+ <span class="sync" id="sync"><i></i><span>Offline</span></span>
+ <button id="screenBtn">Big screen link</button><button id="fsBtn">Full screen</button><button id="menuBtn">Menu</button></header>
+<div class="link hide" id="linkBox"><span>Open this on the TV – no sign-in needed:</span><code id="linkTxt"></code><button class="pri" id="copyBtn">Copy link</button><button class="ghost" id="closeLink">Close</button></div>
+
+<main class="wrap">
+ <div class="card gate hide" id="pick"><h2>Which board is this tablet?</h2><p class="mute">The tablet remembers its board. Change it later from Menu.</p><div class="picks" id="pickList"><p class="mute">Loading…</p></div></div>
+ <form class="card gate hide" id="gate"><h2>Enter board PIN</h2><p class="mute">Ask the club admin for this board's PIN. The tablet remembers it.</p>
+  <input id="pin" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Board PIN"><div class="err" id="pinErr"></div>
+  <button class="pri go" type="submit">Start scoring</button><p><a href="index.html">Back to all boards</a></p></form>
+
+ <form class="card setup hide" id="setupForm"><h2>New match</h2><p class="mute">Pick the game, players and format.</p>
+  <label>Game</label><div class="seg" id="gameSeg"><button type="button" data-v="301">301</button><button type="button" data-v="501">501</button><button type="button" data-v="701">701</button></div>
+  <div style="height:12px"></div>
+  <label>Players</label><div class="seg" id="pSeg"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></div>
+  <div class="row2" id="names"></div>
+  <div class="row2">
+   <label>Legs to win a set<select id="legs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>11</option></select></label>
+   <label>Sets to win match<select id="sets"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="dout"> Double out</label>
+  <label class="chk"><input type="checkbox" id="din"> Double in</label>
+  <button class="pri go" type="submit">Game on</button>
+ </form>
+
+ <section class="hide" id="gameView">
+  <div class="board" id="board"></div>
+  <div class="entry">
+   <div class="card">
+    <div class="disp"><span class="who" id="who"></span><span class="val num" id="val">0</span></div>
+    <div class="err" id="msg" role="status"></div>
+    <div class="keys" id="keys"></div>
+    <div class="quick" id="quick"></div>
+    <div class="acts"><button id="undo">Undo last visit</button><button id="bust">Bust / no score</button></div>
+   </div>
+   <div class="side">
+    <div class="card"><h3>Match stats</h3><div class="scroll"><table id="stats"></table></div></div>
+    <div class="card"><h3>This leg</h3><div class="hist"><table id="hist"></table></div></div>
+   </div>
+  </div>
+ </section>
+</main>
+<footer class="foot">Powered by <b>DartsLive</b> · © 2026 Adrian Stillwell</footer>
+<div class="ov hide" id="ov"><div class="dlg" id="dlg"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+{
+const {esc,$,store}=DL;
+const BOARD=parseInt(new URLSearchParams(location.search).get('board'),10)||0;
+const DEV=store.get('dl-device',null)||(()=>{const d='t'+Math.random().toString(36).slice(2,10);store.set('dl-device',d);return d})();
+if(BOARD)store.set('dl-tablet-board',BOARD);
+else{const b=store.get('dl-tablet-board',0);if(b)location.replace('score.html?board='+b)}
+const IMPOSSIBLE=new Set([179,178,176,175,173,172,169,166,163]);
+const BOGEY=new Set([169,168,166,165,163,162,159]);
+const KM='dl-match-'+BOARD,KP='dl-pin-'+BOARD,KC='dl-cfg';
+let cfg=Object.assign({game:501,n:2,names:['','','',''],legs:3,sets:1,dout:true,din:false},store.get(KC,{}));
+let M=store.get(KM,null),PIN=store.get(KP,''),entry='';
+
+/* ---------- sync ---------- */
+let busy=false,pending=false;
+function setSync(s,t){const e=$('sync');e.className='sync '+s;e.lastChild.textContent=t}
+function view(){if(!M)return {active:false};
+  const last=M.leg.visits[M.leg.visits.length-1],lastOf=i=>{const v=M.leg.visits.filter(x=>x.p===i);return v.length?v[v.length-1]:null};
+  const w=M.done?M.players.reduce((a,b)=>b.sets>a.sets||(b.sets===a.sets&&b.legs>a.legs)?b:a):null;
+  return {active:true,game:M.game,legNo:M.legNo,setNo:M.setNo,legsToWin:M.legsToWin,setsToWin:M.setsToWin,turn:M.turn,starter:M.legStarter,done:!!M.done,winner:w?w.name:null,
+    event:M.event||null,last:last?{name:M.players[last.p].name,score:last.score,bust:last.bust,typed:last.typed}:null,
+    players:M.players.map((P,i)=>{const l=lastOf(i);return {name:P.name,rem:M.leg.rem[i],legs:P.legs,sets:P.sets,avg:avg(P.pts,P.darts),co:DL.checkout(M.leg.rem[i],M.dout)||'',last:l?(l.bust?'Bust':String(l.score)):'',d:M.leg.dartsIn[i]}})}}
+let force=false,blocked=false;
+async function push(){if(!DL.ok||!PIN||blocked)return;pending=true;if(busy)return;busy=true;
+  while(pending){pending=false;const m=M?Object.assign({},M,{snaps:undefined}):null;
+    try{const r=await DL.rpc('board_push',{p_board:BOARD,p_pin:PIN,p_view:view(),p_match:m,p_device:DEV,p_force:force});force=false;
+      if(r==='pin'){setSync('bad','PIN changed');PIN='';store.del(KP);showGate('The PIN for this board has changed. Enter the new one.');break}
+      if(r==='taken'){blocked=true;setSync('bad','Another tablet');ask('Board in use','Another tablet is scoring this board. Take it over here? The other tablet will stop updating the screens.',[['Leave it',()=>{store.del('dl-tablet-board');location.href='score.html'}],['Take over',()=>{blocked=false;force=true;push()}]]);break}
+      setSync('ok','Live')}catch(e){setSync('bad','Not sent – retrying');setTimeout(()=>{if(!busy)push()},5000);break}}
+  busy=false}
+const save=()=>{store.set(KM,M);push()};
+
+/* ---------- screens ---------- */
+const show=id=>['pick','gate','setupForm','gameView'].forEach(x=>$(x).classList.toggle('hide',x!==id));
+function showGate(msg){show('gate');$('pinErr').textContent=msg||'';setTimeout(()=>$('pin').focus(),50)}
+$('gate').addEventListener('submit',async e=>{e.preventDefault();const p=$('pin').value.trim();if(!p)return;$('pinErr').textContent='Checking…';
+  try{const r=await DL.rpc('board_check',{p_board:BOARD,p_pin:p});
+    if(!r||!r.ok){$('pinErr').textContent='That PIN isn’t right for this board.';return}
+    PIN=p;store.set(KP,p);$('pin').value='';setSync('ok','Live');
+    if(r.match&&r.match.leg&&!r.match.done&&(!M||M.done)){ask('Match in progress',`${esc(r.match.players.map(x=>x.name).join(' v '))} is already being scored on this board. Carry it on here?`,[['Start new',()=>{M=null;store.del(KM);showSetup()}],['Carry on',()=>{M=Object.assign(r.match,{snaps:[]});force=true;save();showGame()}]]);return}
+    M&&M.leg&&!M.done?showGame():showSetup()}catch(err){$('pinErr').textContent=err.message}});
+
+function seg(id,key){$(id).querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(String(cfg[key])===b.dataset.v));b.onclick=()=>{cfg[key]=+b.dataset.v;seg(id,key);if(key==='n')drawNames()}})}
+function drawNames(){$('names').innerHTML=Array.from({length:cfg.n},(_,i)=>`<label>Player ${i+1}<input data-i="${i}" maxlength="18" placeholder="Player ${i+1}" value="${esc(cfg.names[i]||'')}"></label>`).join('');
+  $('names').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{cfg.names[+inp.dataset.i]=inp.value})}
+function showSetup(){seg('gameSeg','game');seg('pSeg','n');drawNames();$('legs').value=cfg.legs;$('sets').value=cfg.sets;$('dout').checked=cfg.dout;$('din').checked=cfg.din;show('setupForm');$('meta').textContent='New match'}
+$('setupForm').addEventListener('submit',e=>{e.preventDefault();
+  cfg.legs=+$('legs').value;cfg.sets=+$('sets').value;cfg.dout=$('dout').checked;cfg.din=$('din').checked;store.set(KC,cfg);
+  const players=Array.from({length:cfg.n},(_,i)=>({name:(cfg.names[i]||'').trim()||'Player '+(i+1),legs:0,sets:0,pts:0,darts:0,f9p:0,f9d:0,t100:0,t140:0,t180:0,hi:0,hico:0,best:0}));
+  M={game:cfg.game,legsToWin:cfg.legs,setsToWin:cfg.sets,dout:cfg.dout,din:cfg.din,players,setStarter:0,legStarter:0,turn:0,leg:null,legNo:1,setNo:1,done:false,snaps:[],event:null};
+  newLeg();showGame()});
+function showGame(){show('gameView');render();save();DL.keepAwake()}
+function newLeg(){M.leg={rem:M.players.map(()=>M.game),opened:M.players.map(()=>!M.din),visits:[],dartsIn:M.players.map(()=>0)};M.turn=M.legStarter}
+function snap(){const c=JSON.parse(JSON.stringify(M));delete c.snaps;M.snaps=M.snaps||[];M.snaps.push(c);if(M.snaps.length>60)M.snaps.shift()}
+
+/* ---------- scoring ---------- */
+function submit(score){
+  if(!M||M.done)return;
+  const p=M.turn,P=M.players[p],L=M.leg,rem=L.rem[p];let bust=false;
+  if(score>180||IMPOSSIBLE.has(score)){flash(score+' isn’t possible with three darts');return}
+  if(score>rem)bust=true;
+  const after=rem-score;
+  if(!bust&&M.dout&&after===1)bust=true;
+  if(!bust&&after===0){if(M.dout&&(score>170||BOGEY.has(score))){flash('Can’t check out '+score+' on a double');return}snap();askDarts(score);return}
+  if(!bust&&!L.opened[p]&&score>0){ask('Double in?',`Did ${esc(P.name)} hit a double to start?`,[['No – score 0',()=>{snap();commit(0,3,false,score)}],['Yes',()=>{snap();L.opened[p]=true;commit(score,3,false)}]]);return}
+  snap();commit(bust?0:score,3,bust,score);
+}
+function commit(score,d,bust,typed){
+  const p=M.turn,P=M.players[p],L=M.leg;
+  L.rem[p]-=score;L.visits.push({p,score,bust:!!bust,typed:typed??score,rem:L.rem[p]});
+  P.pts+=score;P.darts+=d;if(L.dartsIn[p]<9){P.f9p+=score;P.f9d+=d}L.dartsIn[p]+=d;
+  if(score>=100)P.t100++;if(score>=140)P.t140++;if(score===180)P.t180++;if(score>P.hi)P.hi=score;
+  entry='';
+  if(L.rem[p]===0){winLeg(p,score,L.dartsIn[p]);return}
+  M.turn=(p+1)%M.players.length;flash(bust?'Bust – '+typed+' doesn’t count':'');render();save();
+}
+function askDarts(score){
+  const opts=[1,2,3].filter(n=>n*60>=score&&!(M.dout&&n===1&&!(score===50||score<=40&&score%2===0))).map(n=>[n+(n>1?' darts':' dart'),()=>commit(score,n,false)]);
+  if(opts.length===1){opts[0][1]();return}
+  ask('Game shot!','How many darts did '+esc(M.players[M.turn].name)+' use?',opts);
+}
+function winLeg(p,score,legDarts){
+  const P=M.players[p];if(score>P.hico)P.hico=score;if(!P.best||legDarts<P.best)P.best=legDarts;
+  P.legs++;let title='Leg to '+P.name;const sub=`${score} checkout in ${legDarts} darts`;
+  if(P.legs>=M.legsToWin){
+    const legsNow=M.players.map(x=>x.legs);P.sets++;
+    if(P.sets>=M.setsToWin){M.done=true;M.event={id:Date.now(),title:'Game shot and the match',sub:P.name+' wins · '+sub};render();save();saveResult(P,legsNow);
+      ask('Game shot and the match!',esc(P.name)+' wins. '+esc(sub)+'.',[['View stats',()=>{}],['New match',()=>{M=null;store.del(KM);push();showSetup()}]]);return}
+    M.players.forEach(x=>x.legs=0);title='Set to '+P.name;M.setNo++;M.setStarter=(M.setStarter+1)%M.players.length;M.legStarter=M.setStarter;
+  }else M.legStarter=(M.legStarter+1)%M.players.length;
+  M.event={id:Date.now(),title:'Game shot',sub:title+' · '+sub};M.legNo++;newLeg();render();save();
+  ask(title,esc(sub)+'. '+esc(M.players[M.turn].name)+' to throw first.',[['Next leg',()=>{}]]);
+}
+async function saveResult(W,legsNow){
+  const set=M.setsToWin>1,score=set?M.players.map(x=>x.sets).join('–')+' sets':legsNow.join('–');
+  const summary={winner:W.name,losers:M.players.filter(x=>x!==W).map(x=>x.name),score,format:(set?'First to '+M.setsToWin+' sets, ':'First to ')+M.legsToWin+' legs',
+    players:M.players.map(x=>({name:x.name,avg:avg(x.pts,x.darts),f9:avg(x.f9p,x.f9d),t100:x.t100,t140:x.t140,t180:x.t180,hico:x.hico,best:x.best,legs:x.legs,sets:x.sets}))};
+  try{await DL.rpc('board_result',{p_board:BOARD,p_pin:PIN,p_game:M.game,p_summary:summary})}catch(e){flash('Result not saved online – check connection')}
+}
+function undo(){if(!M||!M.snaps||!M.snaps.length){flash('Nothing to undo');return}const s=M.snaps.pop(),keep=M.snaps;M=s;M.snaps=keep;entry='';flash('Last visit undone');render();save()}
+
+/* ---------- dialogs ---------- */
+function ask(t,body,btns){const d=$('dlg');d.innerHTML=`<h2>${esc(t)}</h2><p>${body}</p><div class="bt">${btns.map((b,i)=>`<button data-i="${i}">${esc(b[0])}</button>`).join('')}</div>`;
+  $('ov').classList.remove('hide');d.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('ov').classList.add('hide');btns[+b.dataset.i][1]()});d.querySelector('button:last-child').focus()}
+let ft;function flash(t){$('msg').textContent=t;clearTimeout(ft);if(t)ft=setTimeout(()=>$('msg').textContent='',3500)}
+
+/* ---------- render ---------- */
+const avg=(p,d)=>d?(p/d*3).toFixed(1):'–';
+function render(){
+  const n=M.players.length;$('board').style.setProperty('--n',n);$('board').classList.toggle('many',n>2);
+  $('meta').textContent=`${M.game} · ${M.setsToWin>1?'Set '+M.setNo+' · ':''}Leg ${M.legNo} · first to ${M.legsToWin}${M.setsToWin>1?' legs, '+M.setsToWin+' sets':' legs'}`;
+  $('board').innerHTML=M.players.map((P,i)=>{const r=M.leg.rem[i],co=DL.checkout(r,M.dout);
+    return `<div class="pl ${i===M.turn&&!M.done?'on':''}"><div class="nm"><span>${esc(P.name)}</span>${i===M.legStarter?'<span class="st">Throw first</span>':''}</div>
+    <div class="ls">${M.setsToWin>1?'Sets '+P.sets+' · ':''}Legs ${P.legs}</div>
+    <div class="rem num">${r}</div><div class="co">${esc(co)}</div>
+    <div class="av"><span>Avg ${avg(P.pts,P.darts)}</span><span>${M.leg.dartsIn[i]} darts</span></div></div>`}).join('');
+  $('who').textContent=M.done?'Match finished':M.players[M.turn].name+' to throw · needs '+M.leg.rem[M.turn];
+  $('val').textContent=entry||'0';
+  $('stats').innerHTML=`<thead><tr><th>Player</th><th>Avg</th><th>First 9</th><th>100+</th><th>140+</th><th>180</th><th>High CO</th><th>Best leg</th></tr></thead><tbody>${M.players.map(P=>`<tr><td>${esc(P.name)}</td><td>${avg(P.pts,P.darts)}</td><td>${avg(P.f9p,P.f9d)}</td><td>${P.t100}</td><td>${P.t140}</td><td>${P.t180}</td><td>${P.hico||'–'}</td><td>${P.best?P.best+' dts':'–'}</td></tr>`).join('')}</tbody>`;
+  const v=M.leg.visits;
+  $('hist').innerHTML=v.length?`<thead><tr><th>Player</th><th>Scored</th><th>Left</th></tr></thead><tbody>${v.slice().reverse().map(x=>`<tr><td>${esc(M.players[x.p].name)}</td><td class="${x.bust?'b':''}">${x.bust?'Bust ('+x.typed+')':x.score}</td><td>${x.rem}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="mute">No visits yet – game on.</td></tr></tbody>';
+}
+
+/* ---------- keypad ---------- */
+$('keys').innerHTML=[1,2,3,4,5,6,7,8,9].map(k=>`<button data-k="${k}">${k}</button>`).join('')+'<button data-k="del" class="sm">Delete</button><button data-k="0">0</button><button data-k="ok" class="ok">Enter</button>';
+$('quick').innerHTML=[26,41,45,60,81,85,95,100,140,180].map(q=>`<button data-q="${q}">${q}</button>`).join('');
+function press(k){if(!M||M.done)return;
+  if(k==='del')entry=entry.slice(0,-1);
+  else if(k==='ok'){submit(+(entry||0));return}
+  else if(entry.length<3){const nx=(entry==='0'?'':entry)+k;if(+nx<=180)entry=nx;else flash('Max 180')}
+  $('val').textContent=entry||'0'}
+$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)});
+$('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)submit(+b.dataset.q)});
+$('undo').onclick=undo;
+$('bust').onclick=()=>{if(M&&!M.done){entry='';snap();commit(0,3,false,0)}};
+document.addEventListener('keydown',e=>{if($('gameView').classList.contains('hide')||!$('ov').classList.contains('hide'))return;
+  if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Enter'){e.preventDefault();press('ok')}else if(e.key==='Backspace')press('del')});
+
+/* ---------- header ---------- */
+$('screenBtn').onclick=()=>{$('linkTxt').textContent=DL.base()+'tv.html?board='+BOARD;$('linkBox').classList.remove('hide')};
+$('closeLink').onclick=()=>$('linkBox').classList.add('hide');
+$('copyBtn').onclick=()=>{const u=$('linkTxt').textContent;const done=t=>$('copyBtn').textContent=t;
+  try{navigator.clipboard.writeText(u).then(()=>done('Copied'),()=>done('Copy failed – select the link'))}catch(e){done('Copy failed – select the link')}};
+$('fsBtn').onclick=DL.fullscreen;
+$('menuBtn').onclick=()=>ask('Menu','',[['Change board',()=>{store.del('dl-tablet-board');location.href='score.html'}],['All boards',()=>location.href='index.html'],['Lock tablet',()=>{PIN='';store.del(KP);showGate()}],['New match',()=>{
+  if(M&&!M.done)ask('Abandon this match?','The current match on this board will be cleared.',[['Keep playing',()=>{}],['Abandon',()=>{M=null;store.del(KM);push();showSetup()}]]);else{M=null;store.del(KM);push();showSetup()}}]]);
+
+(async()=>{
+  if(!BOARD){if(store.get('dl-tablet-board',0))return;$('bname').textContent='Set up this tablet';$('sync').classList.add('hide');['screenBtn','menuBtn'].forEach(x=>$(x).classList.add('hide'));show('pick');DL.club();
+    if(!DL.ok){$('pickList').innerHTML='<p class="err">Not connected – see config.js</p>';return}
+    try{const bs=(await DL.boards()).filter(b=>b.active);$('pickList').innerHTML=bs.map(b=>`<a class="pri" href="score.html?board=${b.id}">${esc(b.name)}</a>`).join('')||'<p class="mute">No boards yet – add them in Admin.</p>'}catch(e){$('pickList').innerHTML='<p class="err">Couldn’t load boards.</p>'}
+    return}
+  if(!DL.ok){$('meta').textContent='Not connected – see config.js';setSync('bad','Not set up')}
+  DL.club();
+  if(DL.ok){try{const b=(await DL.boards()).find(x=>x.id===BOARD);$('bname').textContent=b?b.name:'Board '+BOARD;document.title=(b?b.name:'Board '+BOARD)+' · Scorer'}catch(e){}}
+  else $('bname').textContent='Board '+BOARD;
+  if(DL.ok&&!PIN){showGate();return}
+  if(M&&M.leg&&!M.done)showGame();else showSetup();
+  window.addEventListener('online',()=>push());
+})();
+}
+</script>
+</body>
+</html>

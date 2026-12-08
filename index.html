@@ -1,21 +1,61 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Darts Live — Team Dart Scoring</title>
-    <meta name="description" content="Score team darts matches from the oche and share a live scoreboard. 301, 501 and 701 with double-out, checkout hints and player averages." />
-    <meta property="og:site_name" content="Darts Live" />
-    <meta property="og:title" content="Darts Live — Team Dart Scoring" />
-    <meta property="og:description" content="Score team darts matches from the oche and share a live scoreboard. 301, 501 and 701 with double-out, checkout hints and player averages." />
-    <meta name="theme-color" content="#0e0d0b" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DartsLive</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.boards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:14px}
+.bd{display:flex;flex-direction:column;gap:10px}
+.bd .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bd .h b{font:700 28px/1 "Barlow Condensed",sans-serif}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--mute)}
+.tag.live{background:var(--red);color:#fff}
+.mini{display:grid;gap:4px}
+.mini div{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:var(--soft)}
+.mini div.on{background:var(--c);color:#fff}
+.mini .num{font-size:28px}
+.mini span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center}
+.bd .row{display:flex;gap:8px}.bd .row a{flex:1;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;font-weight:600}
+.hero{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.hero a{text-decoration:none;display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:12px;font-weight:600}
+</style>
+</head>
+<body>
+<header class="top"><img data-logo alt="" hidden><div class="t"><b data-club>DartsLive</b><span>DartsLive · live darts scores</span></div><a class="btn" href="admin.html">Admin</a></header>
+<main class="wrap">
+ <div class="note hide" id="setupNote">This site isn't connected to its database yet. Add your Supabase URL and key to <b>config.js</b> (see README).</div>
+ <div class="hero"><div><h2>Boards</h2><div class="mute">Tap <b>Score</b> on the tablet at the oche, or <b>Big screen</b> on the TV.</div></div><a class="acc" href="tv.html">All boards on one screen</a></div>
+ <div class="boards" id="boards"><div class="card mute">Loading boards…</div></div>
+ <div class="card" style="margin-top:18px"><h3>Recent results</h3><div class="scroll"><table id="results"><tr><td class="mute">No results yet.</td></tr></table></div></div>
+</main>
+<footer class="foot">Powered by <b>DartsLive</b> · © 2026 Adrian Stillwell</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+{
+const {esc,$}=DL;let B=[],L={};
+function card(b){const v=L[b.id];const on=v&&v.active&&!v.done;
+  const players=on?`<div class="mini">${v.players.map((p,i)=>`<div class="${i===v.turn?'on':''}"><span>${esc(p.name)}</span><span class="num">${esc(p.rem)}</span></div>`).join('')}</div><div class="mute" style="font-size:14px">${esc(v.game)} · Leg ${esc(v.legNo)}${v.setsToWin>1?' · Set '+esc(v.setNo):''}</div>`
+    :`<div class="mute">${v&&v.done?'Match finished: '+esc(v.winner||''):'No match on this board.'}</div>`;
+  return `<div class="card bd"><div class="h"><b>${esc(b.name)}</b><span class="tag ${on?'live':''}">${on?'Live':'Free'}</span></div>${players}
+  <div class="row"><a class="pri" href="score.html?board=${b.id}">Score</a><a class="ghost" href="tv.html?board=${b.id}">Big screen</a></div></div>`}
+const draw=()=>{const a=B.filter(b=>b.active);$('boards').innerHTML=a.length?a.map(card).join(''):'<div class="card mute">No boards set up yet. Add them in Admin.</div>'};
+async function results(){const {data}=await DL.sb.from('results').select('board,played_at,game,summary').order('played_at',{ascending:false}).limit(12);
+  if(!data||!data.length)return;const nm=id=>(B.find(b=>b.id===id)||{}).name||('Board '+id);
+  $('results').innerHTML='<thead><tr><th>Winner</th><th>Score</th><th>Game</th><th>Board</th><th>When</th></tr></thead><tbody>'+data.map(r=>{const s=r.summary||{};const d=new Date(r.played_at);
+   return `<tr><td><b>${esc(s.winner)}</b> beat ${esc((s.losers||[]).join(', '))}</td><td>${esc(s.score)}</td><td>${esc(r.game)}</td><td>${esc(nm(r.board))}</td><td>${esc(d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))}</td></tr>`}).join('')+'</tbody>'}
+(async()=>{
+  if(!DL.ok){$('setupNote').classList.remove('hide');$('boards').innerHTML='';return}
+  DL.club();
+  try{B=await DL.boards();(await DL.live()).forEach(r=>L[r.board]=r.view);draw();results()}catch(e){$('boards').innerHTML='<div class="card err">Couldn’t load boards. Check the connection.</div>'}
+  DL.subscribe(r=>{L[r.board]=r.view;draw();if(r.view&&r.view.done)results()});
+})();
+}
+</script>
+</body>
 </html>
