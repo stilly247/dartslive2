@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5a2a82">
+<title>DartsLive</title>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* splash – same feel as RinkLive: club-purple glow, white tile with gold ring, name, bouncing darts */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;color:#fff;
+  background:radial-gradient(at 50% 35%,color-mix(in srgb,var(--c) 82%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 45%,#000) 100%);transition:opacity .5s,visibility .5s}
+#splash.out{opacity:0;visibility:hidden}
+#splash .logo{width:min(46vw,220px);aspect-ratio:1;background:#fff;border-radius:28%;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 40px rgba(0,0,0,.45),0 0 0 4px var(--a);animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+#splash .logo img{width:82%;height:auto}
+#splash .club{font-size:13px;letter-spacing:.18em;text-transform:uppercase;opacity:.85;margin-top:8px;animation:rise .6s ease .25s both}
+#splash .name{font:700 clamp(40px,11vw,64px)/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.01em;animation:rise .6s ease .35s both}
+#splash .name span{color:var(--a)}
+#splash .dots{display:flex;gap:10px;margin-top:22px;animation:rise .6s ease .5s both}
+#splash .dots i{width:12px;height:12px;border-radius:50%;background:var(--a);animation:hop 1s ease-in-out infinite}
+#splash .dots i:nth-child(2){animation-delay:.15s;background:#fff}#splash .dots i:nth-child(3){animation-delay:.3s}
+#splash .cp{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));font-size:11px;opacity:.6}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes rise{0%{transform:translateY(12px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes hop{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-8px);opacity:1}}
+
+/* home */
+.home{max-width:760px}
+.idcard{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-top:5px solid var(--c);border-radius:18px;padding:14px 16px}
+.idcard img{width:64px;height:64px;object-fit:contain;flex:none}
+.idcard .t{flex:1;min-width:0}.idcard b{display:block;font:700 clamp(22px,4.5vw,30px)/1.05 "Barlow Condensed",sans-serif;color:var(--c)}
+.idcard small{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:3px}
+.idcard a{flex:none;text-decoration:none;border:2px solid var(--c);color:var(--c);font-weight:600;border-radius:12px;min-height:44px;display:flex;align-items:center;padding:0 14px}
+.idcard a:hover{background:var(--c);color:#fff}
+.q{font-weight:700;font-size:17px;margin:20px 2px 10px}
+.follow{display:grid;gap:10px}
+.fo{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;text-decoration:none;color:var(--ink);min-height:84px;transition:border-color .15s,transform .15s}
+.fo:hover{border-color:var(--c);transform:translateY(-1px)}
+.fo .ic{width:52px;height:52px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center;flex:none}
+.fo .ic svg{width:28px;height:28px}
+.fo .tx{flex:1;min-width:0}.fo .tx b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;color:var(--c)}
+.fo .tx span{display:block;font-size:14px;color:var(--mute)}
+.fo .chev{color:var(--mute);font-size:22px}
+.fo .tx .pill{display:inline-block}
+.pill{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:20px;background:var(--soft);color:var(--mute)}
+.pill.live{background:var(--red);color:#fff}.pill.score{background:var(--a);color:#1b1222;font-size:13px;letter-spacing:0}
+h3.sec{margin:22px 2px 10px}
+.boards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.bd{display:flex;flex-direction:column;gap:10px}
+.bd .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bd .h b{font:700 26px/1 "Barlow Condensed",sans-serif}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--mute)}
+.tag.live{background:var(--red);color:#fff}
+.mini{display:grid;gap:4px}
+.mini div{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:var(--soft)}
+.mini div.on{background:var(--c);color:#fff}
+.mini .num{font-size:26px}
+.mini span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center}
+.bd .row{display:flex;gap:8px}.bd .row a{flex:1;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;font-weight:600}
+@media(max-width:600px){#results th:nth-child(3),#results td:nth-child(3),#results th:nth-child(4),#results td:nth-child(4){display:none}.idcard img{width:52px;height:52px}}
+.up{display:grid;gap:0}.up div{padding:10px 0;border-bottom:1px solid var(--line)}.up div:last-child{border:0}
+.up small{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.up b{display:block}.up span{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="splash" role="presentation" aria-hidden="true"><div class="logo"><img src="img/dartslive.svg" alt=""></div>
+ <div class="club" id="spClub">Turpin's Indoor Bowling Club</div><div class="name">Darts<span>Live</span></div>
+ <div class="dots"><i></i><i></i><i></i></div><div class="cp">© 2026 Adrian Stillwell</div></div>
+<script>
+// splash: once per visit, skipped on tap; never blocks the page for more than 3 s
+(()=>{const s=document.getElementById('splash');let seen=false;try{seen=sessionStorage.getItem('dl-splash')==='1';sessionStorage.setItem('dl-splash','1')}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem('dl-club')||'null');if(c){document.getElementById('spClub').textContent=c.full_name||c.name||'';if(/^#[0-9a-f]{6}$/i.test(c.colour||''))document.documentElement.style.setProperty('--c',c.colour);if(/^#[0-9a-f]{6}$/i.test(c.accent||''))document.documentElement.style.setProperty('--a',c.accent)}}catch(e){}
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(seen){s.remove();return}
+  const hide=()=>{s.classList.add('out');setTimeout(()=>s.remove(),600)};s.addEventListener('click',hide);
+  window.DL_SPLASH={start:Date.now(),done:()=>setTimeout(hide,Math.max(0,(reduce?400:1600)-(Date.now()-window.DL_SPLASH.start)))};setTimeout(hide,3000)})();
+</script>
+<header class="top"><img data-logo alt="" hidden><div class="t"><b data-club>DartsLive</b><span>DartsLive · live darts scores</span></div></header>
+<main class="wrap home">
+ <div class="note hide" id="setupNote">This site isn't connected to its database yet. Add your Supabase URL and key to <b>config.js</b> (see README).</div>
+
+ <div class="idcard"><img id="idLogo" src="img/dartslive.svg" alt=""><div class="t"><b id="idName">Turpin's Indoor Bowling Club</b><small>Darts · Live scores</small></div><a href="score.html">Scorer</a></div>
+
+ <div class="q">What would you like to follow?</div>
+ <div class="follow">
+  <a class="fo" href="#boards-sec"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span>
+   <span class="tx"><b>Live boards</b><span id="fBoards">Every board, visit by visit</span></span><span class="chev">›</span></a>
+  <a class="fo" href="tv.html?team" id="fTeamLink"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M12 20c0-3.3 1.8-6 4-6 3.3 0 6 2.7 6 6"/></svg></span>
+   <span class="tx"><b>Team match</b><span id="fTeam">Home v visitors – game by game</span><span class="pill" id="fTeamPill">No match today</span></span><span class="chev">›</span></a>
+  <a class="fo" href="results.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span>
+   <span class="tx"><b>Results</b><span>Team matches by game, then by player</span></span><span class="chev">›</span></a>
+  <a class="fo" href="tv.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+   <span class="tx"><b>Big screen</b><span>All boards on one TV – no sign-in</span></span><span class="chev">›</span></a>
+ </div>
+
+ <div id="upWrap" class="hide"><h3 class="sec">Coming up</h3><div class="card up" id="up"></div></div>
+
+ <h3 class="sec" id="boards-sec">Boards</h3>
+ <div class="boards" id="boards"><div class="card mute">Loading boards…</div></div>
+
+ <div class="card" style="margin-top:18px"><h3 style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap">Recent results <a href="results.html" style="font:600 15px Inter,sans-serif">All results →</a></h3><div class="scroll"><table id="results"><tr><td class="mute">No results yet.</td></tr></table></div></div>
+</main>
+<footer class="foot">Powered by <b>DartsLive</b> · © 2026 Adrian Stillwell</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+{
+const {esc,$}=DL;let B=[],L={};
+const splashDone=()=>window.DL_SPLASH&&window.DL_SPLASH.done();
+function card(b){const v=L[b.id];const on=v&&v.active&&!v.done;
+  const players=on?`<div class="mini">${v.players.map((p,i)=>`<div class="${i===v.turn?'on':''}"><span>${esc(p.name)}</span><span class="num">${esc(p.rem)}</span></div>`).join('')}</div><div class="mute" style="font-size:14px">${v.team?esc('Game '+v.team.seq+' '+v.team.kind+' · '):''}${esc(v.game)} · Leg ${esc(v.legNo)}${v.setsToWin>1?' · Set '+esc(v.setNo):''}</div>`
+    :`<div class="mute">${v&&v.done?'Finished: '+esc(v.winner||''):'No match on this board.'}</div>`;
+  return `<div class="card bd"><div class="h"><b>${esc(b.name)}</b><span class="tag ${on?'live':''}">${on?'Live':'Free'}</span></div>${players}
+  <div class="row"><a class="pri" href="score.html?board=${b.id}">Score</a><a class="ghost" href="tv.html?board=${b.id}">Big screen</a></div></div>`}
+const draw=()=>{const a=B.filter(b=>b.active),live=a.filter(b=>L[b.id]&&L[b.id].active&&!L[b.id].done).length;
+  $('boards').innerHTML=a.length?a.map(card).join(''):'<div class="card mute">No boards set up yet. Add them in Admin.</div>';
+  $('fBoards').textContent=a.length?`${a.length} board${a.length===1?'':'s'} · ${live?live+' live now':'all free'}`:'Every board, visit by visit'};
+async function results(){const {data}=await DL.sb.from('results').select('board,played_at,game,summary').order('played_at',{ascending:false}).limit(8);
+  if(!data||!data.length){$('results').innerHTML='<tr><td class="mute">No results yet.</td></tr>';return}const nm=id=>(B.find(b=>b.id===id)||{}).name||('Board '+id);
+  $('results').innerHTML='<thead><tr><th>Winner</th><th>Score</th><th>Game</th><th>Board</th><th>When</th></tr></thead><tbody>'+data.map(r=>{const s=r.summary||{};const d=new Date(r.played_at);
+   return `<tr><td><b>${esc(s.winner)}</b> beat ${esc((s.losers||[]).join(', '))}</td><td>${esc(s.score)}</td><td>${esc(r.game)}</td><td>${esc(nm(r.board))}</td><td>${esc(d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))}</td></tr>`}).join('')+'</tbody>'}
+async function team(){const c=DL.store.get('dl-club',{})||{},T=await DL.liveTeam().catch(()=>null),pill=$('fTeamPill');
+  if(!T){$('fTeam').textContent='Home v visitors – game by game';pill.className='pill';pill.textContent='No match set up';$('fTeamLink').href='results.html';return}
+  const s=DL.teamScore(T.games,T.match),left=T.games.filter(g=>g.status!=='done').length,m=T.match;
+  $('fTeam').textContent=`${c.name||'Home'} v ${m.opponent}${m.title?' · '+m.title:''}`;$('fTeamLink').href='tv.html?team';
+  if(m.status==='live'){pill.className='pill score';pill.textContent=`Live · ${s.home}–${s.away} · ${left} to play`}
+  else{pill.className='pill';pill.textContent='Not started'}}
+async function upcoming(){const today=new Date().toLocaleDateString('en-CA');
+  const {data}=await DL.sb.from('team_matches').select('opponent,title,played_on,status').neq('status','done').order('played_on').limit(6);
+  const u=(data||[]).filter(x=>x.played_on>=today);if(!u.length){$('upWrap').classList.add('hide');return}const c=DL.store.get('dl-club',{})||{};
+  $('up').innerHTML=u.map(x=>`<div><small>${esc(new Date(x.played_on+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</small><b>${esc(c.name||'Home')} v ${esc(x.opponent)}</b><span>${esc(x.title||'Team match')} · home${x.status==='live'?' · live now':''}</span></div>`).join('');$('upWrap').classList.remove('hide')}
+DL.nav('boards');
+(async()=>{
+  if(!DL.ok){$('setupNote').classList.remove('hide');$('boards').innerHTML='';splashDone();return}
+  const c=await DL.club().catch(()=>null)||{};
+  $('idName').textContent=c.full_name||c.name||'DartsLive';if(c.logo&&/^data:image\//.test(c.logo))$('idLogo').src=c.logo;
+  try{B=await DL.boards();(await DL.live()).forEach(r=>L[r.board]=r.view);draw();results()}catch(e){$('boards').innerHTML='<div class="card err">Couldn’t load boards. Check the connection.</div>'}
+  splashDone();
+  DL.subscribe(r=>{L[r.board]=r.view;draw();if(r.view&&r.view.done)results()});
+  team();upcoming();DL.watch('team_games',team);DL.watch('team_matches',()=>{team();upcoming()});
+})();
+}
+</script>
+</body>
+</html>

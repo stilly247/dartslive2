@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team matches</title>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5a2a82">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.gate{max-width:420px;margin:24px auto}
+.list{display:grid;gap:10px}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;width:100%;text-align:left;min-height:64px}
+.mrow:hover{border-color:var(--c)}
+.mrow .s{font:700 30px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.tag.live{background:var(--red);color:#fff}.tag.done{background:var(--ok);color:#fff}
+.sb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;background:var(--c);color:#fff;border-radius:18px;padding:16px 20px;margin-bottom:14px}
+.sb .t{font:700 clamp(22px,4vw,36px)/1.05 "Barlow Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis}
+.sb .t small{display:block;font:600 13px Inter,sans-serif;opacity:.8}
+.sb .t:last-child{text-align:right}
+.sb .n{font:700 clamp(44px,8vw,72px)/1 "Barlow Condensed",sans-serif;color:var(--a);white-space:nowrap}
+.f3{display:grid;gap:12px;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,1fr)}
+.games{display:grid;gap:10px;margin-top:12px}
+.g{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;display:grid;gap:10px}
+.g.live{border-color:var(--red)}.g.done{background:var(--soft)}
+.g .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.g .hd b{font:700 22px "Barlow Condensed",sans-serif}
+.g .hd .sp{flex:1}
+.g .opts{display:grid;gap:8px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.plan{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.plan .chip{background:var(--soft);border-radius:12px;padding:6px 12px;font-size:14px}.plan .chip b{color:var(--c)}
+.g .sides{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.g .side{display:grid;gap:6px}
+.g .side>span{font-size:13px;font-weight:600;color:var(--mute)}
+.g .res{display:flex;gap:10px;align-items:center;font:700 20px "Barlow Condensed",sans-serif;flex-wrap:wrap}
+.g .res .w{color:var(--ok)}
+.g button.x{background:transparent;border:1px solid var(--line);font-size:13px;min-height:36px}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.who-tag{color:#fff;font-size:14px;opacity:.9}
+.share{margin-top:14px}
+.scoring{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:#fff}
+.scoring summary{cursor:pointer;font-weight:600;min-height:30px;display:flex;gap:8px;align-items:center}
+.f4{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px}
+@media(max-width:700px){.f4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sb .mp{grid-column:1/-1;text-align:center;font:600 15px Inter,sans-serif;opacity:.9}
+.imp{border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;background:var(--soft)}
+.imp p{margin:4px 0 10px;font-size:14px}
+.imp .ghost{background:#fff;border:1px solid var(--line)}
+.filebtn{display:inline-flex}.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.filebtn span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--c);color:#fff;font-weight:600;cursor:pointer}
+.filebtn input:focus-visible+span{outline:3px solid var(--a);outline-offset:2px}
+.f2{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow:auto}.chips span{background:#fff;border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:14px}
+.chips span.dup{opacity:.5}
+.ok{color:var(--ok);font-size:14px;min-height:20px}
+textarea{width:100%;min-height:180px;font:16px/1.5 Inter,sans-serif;padding:10px;border:1px solid var(--line);border-radius:10px}
+@media(max-width:700px){.f3,.g .opts{grid-template-columns:repeat(2,minmax(0,1fr))}.f3 label:first-child{grid-column:1/-1}.g .sides{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><img data-logo alt="" hidden><div class="t"><b>Team matches</b><span><span data-club>DartsLive</span> · home v visitors</span></div><button id="lockBtn" class="hide">Sign out</button></header>
+<main class="wrap">
+ <form class="card gate hide" id="gate"><h2>Captain PIN</h2><p class="mute">Enter the captain's PIN (or the admin PIN) to set up team matches.</p>
+  <input id="cpin" type="password" autocomplete="current-password" aria-label="Captain PIN"><div class="err" id="gErr"></div>
+  <button class="pri" style="width:100%" type="submit">Open</button></form>
+
+ <section id="listView" class="hide">
+  <div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div><h2>Team matches</h2><div class="mute"><span data-club>Home</span> are always the home team.</div></div>
+   <div style="display:flex;gap:8px"><button class="ghost" id="squadBtn">Squad</button><button class="acc" id="newBtn">New team match</button></div></div>
+  <div class="list" id="list"><div class="mute">Loading…</div></div>
+  <div class="card share"><h3>Share</h3><div id="shareList"></div></div>
+ </section>
+
+ <section id="editView" class="hide">
+  <div class="sb" id="sb"></div>
+  <form class="card" id="mForm">
+   <div class="f3">
+    <label>Visiting team<input id="opp" maxlength="40" list="oppList" required placeholder="e.g. Egham DC"></label>
+    <label>Competition<input id="ttl" maxlength="40" placeholder="e.g. League, Cup"></label>
+    <label>Date<input id="dt" type="date"></label>
+   </div>
+   <details class="scoring" id="scoring"><summary>Scoring <span class="mute" id="scSum"></span></summary>
+    <div class="f4"><label>Points to the loser of a game<select id="sLoss"></select></label>
+     <label>Match win<select id="sMW"></select></label><label>Match draw<select id="sMD"></select></label><label>Match loss<select id="sML"></select></label></div>
+    <p class="mute" style="font-size:13px;margin:6px 0 0">Points for winning a game are set on each game. Match win / draw / loss points are awarded on the final team score (e.g. league points).</p></details>
+   <datalist id="oppList"></datalist><datalist id="squadList"></datalist>
+   <div class="games" id="games"></div>
+   <div class="plan" id="plan"></div>
+   <div class="add"><button type="button" class="ghost" data-add="1">+ Singles</button><button type="button" class="ghost" data-add="2">+ Pairs</button><button type="button" class="ghost" data-add="3">+ Triples</button><button type="button" class="ghost" data-add="4">+ Team of 4</button></div>
+   <div class="bar"><button class="pri" type="submit">Save match</button><button type="button" class="ghost" id="backBtn">Back</button><span style="flex:1"></span>
+    <button type="button" class="ghost" id="statusBtn"></button><button type="button" class="ghost" id="delBtn">Delete match</button></div>
+   <div class="ok" id="mOk"></div>
+   <div class="share" id="shareEdit"></div>
+   <p class="mute" style="font-size:14px;margin:6px 0 0">Player names can be left blank and filled in on the tablet when the game starts. Each game won scores its points for the team.</p>
+  </form>
+ </section>
+
+ <section id="squadView" class="hide">
+  <form class="card" id="sqForm" style="max-width:620px;margin:0 auto"><h2>Squad</h2><p class="mute">One name per line. These are offered when picking home players.</p>
+   <div class="imp"><b>Import from Excel or CSV</b>
+    <p class="mute">Use a column headed <i>Name</i> or <i>Player</i>, or <i>First name</i> and <i>Surname</i>. <a href="#" id="tplBtn">Download a template</a></p>
+    <label class="filebtn"><input type="file" id="impFile" accept=".xlsx,.xls,.csv,.ods,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><span>Choose file…</span></label>
+    <div id="impPrev" class="hide">
+     <div class="f2"><label>Names from<select id="impCol"></select></label><label>Sheet<select id="impSheet"></select></label></div>
+     <p id="impCount" class="mute"></p><div class="chips" id="impChips"></div>
+     <div class="bar"><button type="button" class="acc" id="impAdd">Add to squad</button><button type="button" class="ghost" id="impReplace">Replace squad</button><button type="button" class="ghost" id="impCancel">Cancel</button></div>
+    </div><div class="err" id="impErr"></div>
+   </div>
+   <textarea id="sq"></textarea><div class="ok" id="sqOk"></div>
+   <div class="bar"><button class="pri" type="submit">Save squad</button><button type="button" class="ghost" id="sqBack">Back</button></div></form>
+ </section>
+</main>
+<footer class="foot">Powered by <b>DartsLive</b> · © 2026 Adrian Stillwell</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+{
+const {esc,$,store}=DL;let P=store.get('dl-cap',''),club={},M=null,G=[],matches=[],dirty=false,BOARDS=[];
+const flash=(id,t,bad)=>{const e=$(id);e.textContent=t;e.style.color=bad?'var(--red)':'';setTimeout(()=>{if(e.textContent===t)e.textContent=''},4000)};
+const views=v=>['gate','listView','editView','squadView'].forEach(x=>$(x).classList.toggle('hide',x!==v));
+const homeName=()=>club.name||'Home';
+
+$('gate').addEventListener('submit',async e=>{e.preventDefault();const p=$('cpin').value;
+  try{const w=await DL.rpc('captain_who',{p_pin:p});if(!w){$('gErr').textContent='Wrong PIN.';return}P=p;store.set('dl-cap',p);store.set('dl-cap-name',w);$('cpin').value='';start(w)}catch(err){$('gErr').textContent=err.message}});
+$('lockBtn').onclick=()=>{P='';store.del('dl-cap');store.del('dl-cap-name');$('lockBtn').classList.add('hide');DL.navWho('');views('gate')};
+
+async function start(w){try{BOARDS=(await DL.boards()).filter(b=>b.active)}catch(e){}$('lockBtn').classList.remove('hide');DL.navWho(w);await loadList();views('listView');loadSquad()}
+async function loadSquad(){const {data}=await DL.sb.from('squad').select('name,active').order('name');const a=(data||[]).filter(x=>x.active).map(x=>x.name);
+  $('squadList').innerHTML=a.map(n=>`<option value="${esc(n)}">`).join('');$('sq').value=a.join('\n')}
+async function loadList(){
+  const [{data:m},{data:g}]=await Promise.all([DL.sb.from('team_matches').select('*').order('played_on',{ascending:false}),DL.sb.from('team_games').select('match_id,status,winner,points')]);
+  matches=m||[];const by={};(g||[]).forEach(x=>(by[x.match_id]=by[x.match_id]||[]).push(x));
+  $('oppList').innerHTML=[...new Set(matches.map(x=>x.opponent))].map(n=>`<option value="${esc(n)}">`).join('');
+  const order={live:0,setup:1,done:2};matches.sort((a,b)=>order[a.status]-order[b.status]);
+  $('list').innerHTML=matches.length?matches.map(x=>{const s=DL.teamScore(by[x.id],x),n=(by[x.id]||[]).length;
+    return `<button class="mrow" data-id="${esc(x.id)}"><span><b>${esc(homeName())} v ${esc(x.opponent)}</b><br><span class="mute" style="font-size:14px">${esc(x.title||'Team match')} · ${esc(new Date(x.played_on+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))} · ${n} game${n===1?'':'s'}</span></span>
+     <span style="display:flex;gap:10px;align-items:center"><span class="tag ${x.status==='live'?'live':x.status==='done'?'done':''}">${x.status==='live'?'Live':x.status==='done'?'Finished':'Not started'}</span><span class="s">${s.home}–${s.away}</span></span></button>`}).join(''):'<div class="card mute">No team matches yet. Tap <b>New team match</b>.</div>';
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('.mrow');if(b)open(b.dataset.id)});
+$('newBtn').onclick=()=>open(null);
+$('squadBtn').onclick=()=>views('squadView');$('sqBack').onclick=()=>views('listView');
+$('sqForm').addEventListener('submit',async e=>{e.preventDefault();const names=[...new Set($('sq').value.split('\n').map(s=>s.trim()).filter(Boolean))];
+  try{if(await DL.rpc('squad_save',{p_pin:P,p_names:names})){flash('sqOk','Squad saved ('+names.length+' players).');loadSquad()}else flash('sqOk','Wrong PIN',1)}catch(err){flash('sqOk',err.message,1)}});
+
+async function open(id){
+  if(id){M=matches.find(x=>x.id===id);const {data}=await DL.sb.from('team_games').select('*').eq('match_id',id).order('seq');G=(data||[]).map(g=>({...g,home:g.home_players||[],away:g.away_players||[],plan:g.planned_board||null}))}
+  else{M={id:null,opponent:'',title:'',played_on:new Date().toLocaleDateString('en-CA'),status:'setup'};G=[]}
+  $('shareEdit').innerHTML=M.id?L('Big screen for this match','tv.html?team','Open on the TV')+L('Tablets','score.html','Tap “Play a team game” on each tablet'):'';
+  fillScoring(M.id?M:null);
+  $('opp').value=M.opponent;$('ttl').value=M.title||'';$('dt').value=M.played_on||'';dirty=false;draw();views('editView');if(!id)$('opp').focus()}
+function sizeOpts(n){return [1,2,3,4,5,6,7,8].map(k=>`<option value="${k}" ${k===n?'selected':''}>${DL.kindName(k)}</option>`).join('')}
+const opts=(n,v)=>Array.from({length:n+1},(_,k)=>`<option ${k===v?'selected':''}>${k}</option>`).join('');
+const curScoring=()=>({game_loss_points:+$('sLoss').value||0,match_win_points:+$('sMW').value,match_draw_points:+$('sMD').value,match_loss_points:+$('sML').value});
+function fillScoring(m){const d=(k,f)=>m&&m[k]!=null?m[k]:(club[k]!=null?club[k]:f);
+  $('sLoss').innerHTML=opts(5,d('game_loss_points',0));$('sMW').innerHTML=opts(6,d('match_win_points',2));$('sMD').innerHTML=opts(6,d('match_draw_points',1));$('sML').innerHTML=opts(6,d('match_loss_points',0));scSum()}
+function scSum(){const c=curScoring();$('scSum').textContent=`· game loss ${c.game_loss_points} · match ${c.match_win_points}/${c.match_draw_points}/${c.match_loss_points} (win/draw/loss)`}
+['sLoss','sMW','sMD','sML'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{dirty=true;scSum();draw()}));
+const bName=id=>{const b=BOARDS.find(x=>x.id===id);return b?b.name:(id?'Board '+id:'Any board')};
+function drawPlan(){const el=$('plan');if(!BOARDS.length||!G.length){el.innerHTML='';return}
+  const per=BOARDS.map(b=>{const gs=G.map((g,i)=>({g,i})).filter(x=>(x.g.status==='pending'?x.g.plan:x.g.board)===b.id);
+    return `<span class="chip"><b>${esc(b.name)}</b>: ${gs.length?gs.map(x=>'G'+(x.i+1)+(x.g.status==='done'?' ✓':x.g.status==='live'?' (live)':'')).join(', '):'–'}</span>`}).join('');
+  const any=G.filter(g=>g.status==='pending'&&!g.plan).length;
+  el.innerHTML=per+(any?`<span class="chip">Any board: ${any}</span>`:'')+`<button type="button" class="ghost" id="autoBtn">Share games across boards</button>`;
+  $('autoBtn').onclick=()=>{const pend=G.filter(g=>g.status==='pending');const load={};BOARDS.forEach(b=>load[b.id]=G.filter(g=>g.status==='live'&&g.board===b.id).length);
+    pend.forEach(g=>{const b=BOARDS.slice().sort((x,y)=>load[x.id]-load[y.id]||x.id-y.id)[0];g.plan=b.id;load[b.id]++});dirty=true;draw();flash('mOk','Boards shared out – tap Save match to keep it.')}}
+function draw(){
+  const s=DL.teamScore(G,curScoring());
+  const mp=DL.matchPoints(s,curScoring());
+  $('sb').innerHTML=`<div class="t"><small>Home</small>${esc(homeName())}</div><div class="n">${s.home} – ${s.away}</div><div class="t"><small>Visitors</small>${esc($('opp').value||'Visitors')}</div>`+
+    (G.some(g=>g.status==='done')?`<div class="mp">${M.status==='done'?'Result':'If it finished now'}: ${mp.res==='draw'?'Draw':esc(mp.res==='home'?homeName():$('opp').value)+' win'} · match points ${mp.home}–${mp.away}</div>`:'');
+  $('statusBtn').textContent=M.status==='done'?'Reopen match':'Mark match finished';$('statusBtn').classList.toggle('hide',!M.id);$('delBtn').classList.toggle('hide',!M.id);
+  $('games').innerHTML=G.length?G.map((g,i)=>{const locked=g.status&&g.status!=='pending';
+    const names=(side,list)=>Array.from({length:g.size},(_,k)=>`<input data-i="${i}" data-side="${side}" data-k="${k}" value="${esc(list[k]||'')}" placeholder="${side==='home'?'Home':'Visitor'} ${k+1}" ${side==='home'?'list="squadList"':''} ${locked?'disabled':''} maxlength="24">`).join('');
+    const res=g.status==='done'?`<div class="res"><span class="${g.winner==='home'?'w':''}">${esc(homeName())} ${g.home_legs}</span>–<span class="${g.winner==='away'?'w':''}">${g.away_legs} ${esc($('opp').value)}</span><span class="mute" style="font:14px Inter">${g.winner?(g.winner==='home'?esc(homeName()):esc($('opp').value))+' +'+g.points:'Drawn'}</span></div>`
+      :g.status==='live'?`<div class="res">On board ${esc(g.board)} · legs ${g.home_legs}–${g.away_legs}</div>`:'';
+    return `<div class="g ${esc(g.status||'')}"><div class="hd"><b>Game ${i+1}</b><span class="tag ${g.status==='live'?'live':g.status==='done'?'done':''}">${g.status==='live'?'Live':g.status==='done'?'Played':'To play'}</span><span class="sp"></span>
+      ${locked?`<button type="button" class="x" data-reset="${i}">Replay</button>`:`<button type="button" class="x" data-up="${i}" aria-label="Move up">↑</button><button type="button" class="x" data-rm="${i}">Remove</button>`}</div>
+     <div class="opts"><label>Format<select data-i="${i}" data-f="size" ${locked?'disabled':''}>${sizeOpts(g.size)}</select></label>
+      <label>Game<select data-i="${i}" data-f="game" ${locked?'disabled':''}>${[301,501,701].map(v=>`<option ${v===g.game?'selected':''}>${v}</option>`).join('')}</select></label>
+      <label>Legs to win<select data-i="${i}" data-f="legs_to_win" ${locked?'disabled':''}>${[1,2,3,4,5,6,7].map(v=>`<option ${v===g.legs_to_win?'selected':''}>${v}</option>`).join('')}</select></label>
+      <label>Points for win<select data-i="${i}" data-f="points" ${g.status==='live'?'disabled':''}>${[0,1,2,3,4,5,6].map(v=>`<option ${v===g.points?'selected':''}>${v}</option>`).join('')}</select></label>
+      <label>Board<select data-i="${i}" data-f="plan" ${locked?'disabled':''}>${locked?`<option>${esc(bName(g.board))}</option>`:`<option value="">Any board</option>`+BOARDS.map(b=>`<option value="${b.id}" ${b.id===g.plan?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label></div>
+     <div class="sides"><div class="side"><span>${esc(homeName())}</span>${names('home',g.home)}</div><div class="side"><span>${esc($('opp').value||'Visitors')}</span>${names('away',g.away)}</div></div>${res}</div>`}).join(''):'<p class="mute">No games yet – add singles, pairs or triples below.</p>';
+  drawPlan();
+}
+$('games').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(isNaN(i))return;const g=G[i];dirty=true;
+  if(t.dataset.f==='plan'){g.plan=t.value?+t.value:null;drawPlan();return}
+  if(t.dataset.f==='points'&&g.status==='done'){DL.rpc('team_game_points',{p_pin:P,p_game:g.id,p_points:+t.value}).then(ok=>{if(ok){g.points=+t.value;draw();flash('mOk','Points updated for game '+(i+1)+'.')}else flash('mOk','Wrong PIN',1)}).catch(err=>flash('mOk',err.message,1));return}
+  if(t.dataset.side){g[t.dataset.side][+t.dataset.k]=t.value}else if(t.dataset.f){g[t.dataset.f]=+t.value;if(t.dataset.f==='size'){g.home=g.home.slice(0,g.size);g.away=g.away.slice(0,g.size);draw()}}});
+$('games').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.rm){G.splice(+b.dataset.rm,1);dirty=true;draw()}
+  if(b.dataset.up){const i=+b.dataset.up;if(i>0){[G[i-1],G[i]]=[G[i],G[i-1]];dirty=true;draw()}}
+  if(b.dataset.reset){const g=G[+b.dataset.reset];if(b.textContent!=='Sure?'){b.textContent='Sure?';setTimeout(()=>b.textContent='Replay',3000);return}
+    try{await DL.rpc('team_game_reset',{p_pin:P,p_game:g.id});await open(M.id)}catch(err){flash('mOk',err.message,1)}}});
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const last=G[G.length-1];G.push({size:+b.dataset.add,game:last?last.game:501,legs_to_win:last?last.legs_to_win:2,points:last?last.points:(club.game_win_points??1),home:[],away:[],status:'pending',plan:null});dirty=true;draw()});
+$('opp').oninput=()=>{dirty=true;draw()};
+$('backBtn').onclick=async()=>{if(dirty&&$('backBtn').textContent!=='Discard changes?'){$('backBtn').textContent='Discard changes?';setTimeout(()=>$('backBtn').textContent='Back',3000);return}$('backBtn').textContent='Back';await loadList();views('listView')};
+async function save(status){const p={id:M.id,opponent:$('opp').value.trim(),title:$('ttl').value.trim(),played_on:$('dt').value,status:status||M.status,...curScoring(),
+  games:G.map((g,i)=>({id:g.id||null,seq:i+1,size:g.size,home:g.home.map(s=>(s||'').trim()),away:g.away.map(s=>(s||'').trim()),game:g.game,legs_to_win:g.legs_to_win,points:g.points,board:g.plan||null}))};
+  if(!p.opponent){flash('mOk','Enter the visiting team.',1);return null}
+  const id=await DL.rpc('team_save',{p_pin:P,p});if(!id){flash('mOk','Wrong PIN – lock and sign in again.',1);return null}
+  await loadList();await open(id);return id}
+$('mForm').addEventListener('submit',async e=>{e.preventDefault();try{if(await save())flash('mOk','Saved.')}catch(err){flash('mOk',err.message,1)}});
+$('statusBtn').onclick=async()=>{try{const to=M.status==='done'?(G.some(g=>g.status!=='pending')?'live':'setup'):'done';if(await save(to))flash('mOk',to==='done'?'Match finished.':'Match reopened.')}catch(err){flash('mOk',err.message,1)}};
+$('delBtn').onclick=async()=>{if($('delBtn').textContent!=='Sure? Tap again'){$('delBtn').textContent='Sure? Tap again';setTimeout(()=>$('delBtn').textContent='Delete match',3000);return}
+  try{await DL.rpc('team_delete',{p_pin:P,p_id:M.id});await loadList();views('listView')}catch(err){flash('mOk',err.message,1)}};
+
+DL.watch('team_games',async p=>{const r=p.new&&p.new.id?p.new:p.old;if(!M||!M.id||!$('editView').offsetParent)return loadList();
+  if(r&&r.match_id===M.id){const i=G.findIndex(g=>g.id===r.id);if(i>=0&&p.new&&p.new.id){const n=p.new;if(n.status!=='pending'||!dirty){G[i]={...G[i],...n,home:n.home_players||[],away:n.away_players||[],plan:n.planned_board||null};draw()}}}});
+
+
+/* ---------- squad import (Excel / CSV) ---------- */
+let WB=null,ROWS=[],NAMES=[];
+const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('Couldn’t load the Excel reader – check the connection.'));document.head.appendChild(sc)});
+const tidy=v=>String(v??'').replace(/\s+/g,' ').trim();
+function cols(){const head=(ROWS[0]||[]).map(h=>tidy(h)),low=head.map(h=>h.toLowerCase());
+  const fi=low.findIndex(h=>/^(first|forename|given)/.test(h)),si=low.findIndex(h=>/^(last|surname|family)/.test(h));
+  const ni=low.findIndex(h=>/^(full ?name|name|player|player name|member|member name)$/.test(h));
+  const hasHead=fi>=0||si>=0||ni>=0;const opts=[];
+  if(fi>=0&&si>=0)opts.push({v:'fs',t:head[fi]+' + '+head[si],f:r=>tidy(tidy(r[fi])+' '+tidy(r[si]))});
+  const width=Math.max(...ROWS.slice(0,50).map(r=>r.length),1);
+  for(let i=0;i<width;i++)opts.push({v:'c'+i,t:hasHead&&head[i]?head[i]:'Column '+String.fromCharCode(65+i),f:r=>tidy(r[i])});
+  const pick=fi>=0&&si>=0?'fs':ni>=0?'c'+ni:'c0';return {opts,pick,hasHead}}
+let C=null;
+function preview(){if(!C)return;const o=C.opts.find(x=>x.v===$('impCol').value)||C.opts[0];
+  const have=new Set($('sq').value.split('\n').map(x=>x.trim().toLowerCase()).filter(Boolean));
+  NAMES=[...new Set(ROWS.slice(C.hasHead?1:0).map(o.f).filter(n=>n&&n.length<=40&&!/^(name|player|total)$/i.test(n)))];
+  const fresh=NAMES.filter(n=>!have.has(n.toLowerCase())).length;
+  $('impCount').textContent=NAMES.length?`${NAMES.length} name${NAMES.length===1?'':'s'} found · ${fresh} new`:'No names found in that column – pick another.';
+  $('impChips').innerHTML=NAMES.slice(0,200).map(n=>`<span class="${have.has(n.toLowerCase())?'dup':''}">${esc(n)}</span>`).join('')+(NAMES.length>200?`<span>+${NAMES.length-200} more</span>`:'');
+  $('impAdd').disabled=$('impReplace').disabled=!NAMES.length}
+function useSheet(){ROWS=XLSX.utils.sheet_to_json(WB.Sheets[$('impSheet').value],{header:1,blankrows:false,defval:''});
+  C=cols();$('impCol').innerHTML=C.opts.map(o=>`<option value="${o.v}" ${o.v===C.pick?'selected':''}>${esc(o.t)}</option>`).join('');preview()}
+$('impFile').onchange=async()=>{const f=$('impFile').files[0];$('impErr').textContent='';if(!f)return;
+  if(f.size>5e6){$('impErr').textContent='That file is too big (over 5 MB).';return}
+  try{$('impErr').textContent='Reading…';await loadXLSX();const buf=await f.arrayBuffer();
+    WB=/\.csv$/i.test(f.name)?XLSX.read(new TextDecoder().decode(buf),{type:'string'}):XLSX.read(buf,{type:'array'});
+    $('impSheet').innerHTML=WB.SheetNames.map(n=>`<option>${esc(n)}</option>`).join('');$('impSheet').parentElement.classList.toggle('hide',WB.SheetNames.length<2);
+    useSheet();$('impErr').textContent='';$('impPrev').classList.remove('hide')}catch(err){$('impErr').textContent='Couldn’t read that file. Save it as .xlsx or .csv and try again.'}};
+$('impSheet').onchange=useSheet;$('impCol').onchange=preview;
+const closeImp=()=>{$('impPrev').classList.add('hide');$('impFile').value='';WB=null;C=null};
+$('impCancel').onclick=closeImp;
+$('impAdd').onclick=()=>{const cur=$('sq').value.split('\n').map(x=>x.trim()).filter(Boolean),have=new Set(cur.map(x=>x.toLowerCase()));
+  const add=NAMES.filter(n=>!have.has(n.toLowerCase()));$('sq').value=cur.concat(add).join('\n');closeImp();flash('sqOk',add.length+' added – tap Save squad to keep them.')};
+$('impReplace').onclick=()=>{if($('impReplace').textContent!=='Sure? Tap again'){$('impReplace').textContent='Sure? Tap again';setTimeout(()=>$('impReplace').textContent='Replace squad',3000);return}
+  $('sq').value=NAMES.join('\n');$('impReplace').textContent='Replace squad';closeImp();flash('sqOk','Squad replaced with '+NAMES.length+' names – tap Save squad to keep it.')};
+$('tplBtn').onclick=e=>{e.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['First name,Surname\nAdrian,Stillwell\nDave,Smith\n'],{type:'text/csv'}));a.download='squad-template.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+DL.nav('team');
+const L=(t,u,n)=>DL.linkRow(t,DL.base()+u,n);
+$('shareList').innerHTML=L('Team match scoreboard (TV)','tv.html?team','Shows the team score and every game')+L('Live scores','index.html','For players and supporters');
+(async()=>{if(!DL.ok){views('gate');$('gErr').textContent='Not connected – see config.js';return}
+  club=await DL.club()||{};
+  if(P){try{const w=await DL.rpc('captain_who',{p_pin:P});if(w){store.set('dl-cap-name',w);return start(w)}}catch(e){}P='';store.del('dl-cap');store.del('dl-cap-name')}
+  views('gate');$('cpin').focus()})();
+}
+</script>
+</body>
+</html>

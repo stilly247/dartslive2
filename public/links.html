@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Screens &amp; links</title>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5a2a82">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-top:14px}
+.card h3{margin-bottom:2px}.card>p{margin:0 0 6px}
+</style>
+</head>
+<body>
+<header class="top"><img data-logo alt="" hidden><div class="t"><b data-club>DartsLive</b><span>Screens &amp; links</span></div></header>
+<main class="wrap">
+ <h2>Screens &amp; links</h2>
+ <div class="mute">Open, copy or share the link for each TV and tablet. Big screens need no sign-in; scorers need the board PIN.</div>
+ <div class="cols">
+  <div class="card"><h3>Big screens</h3><p class="mute">Open on the TV, then tap Full screen.</p><div id="tv"><p class="mute">Loading…</p></div></div>
+  <div class="card"><h3>Tablets</h3><p class="mute">Open on each tablet and add it to the home screen.</p><div id="tab"><p class="mute">Loading…</p></div></div>
+  <div class="card"><h3>Captains &amp; admin</h3><p class="mute">Need the captain or admin PIN.</p><div id="mgr"></div></div>
+  <div class="card"><h3>Everyone</h3><p class="mute">Share with players and supporters to follow along.</p><div id="pub"></div></div>
+ </div>
+</main>
+<footer class="foot">Powered by <b>DartsLive</b> · © 2026 Adrian Stillwell</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+{
+const {$}=DL;const base=DL.base(),L=(t,p,n)=>DL.linkRow(t,base+p,n);
+DL.nav('links');
+$('mgr').innerHTML=L('Team matches','team.html','Set up matches, games and the squad')+L('Admin','admin.html','Club details, boards, captains and PINs')+L('Help for admins & captains','help.html#admins');
+$('pub').innerHTML=L('Live scores','index.html','Every board and the latest results')+L('Results','results.html','Team matches by game and by player')+L('Help for scorers','help.html#scorers','How to set up a tablet and score');
+(async()=>{
+  let B=[];if(DL.ok){DL.club();try{B=(await DL.boards()).filter(b=>b.active)}catch(e){}}
+  $('tv').innerHTML=L('All boards on one screen','tv.html')+L('Team match scoreboard','tv.html?team','Team score and every game')+B.map(b=>L(b.name+' – big screen','tv.html?board='+b.id)).join('');
+  $('tab').innerHTML=L('Set up a tablet','score.html','Pick the board on the tablet')+B.map(b=>L(b.name+' – scorer','score.html?board='+b.id)).join('');
+})();
+}
+</script>
+</body>
+</html>

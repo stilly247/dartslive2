@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Big screen</title>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5a2a82">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{height:100%}
+body{background:#0f0816;color:#f3eef7;overflow:hidden;cursor:none}
+body.mouse{cursor:auto}
+.tv{position:fixed;inset:0;display:flex;flex-direction:column;padding:clamp(10px,2vw,32px);gap:clamp(10px,1.6vw,24px);
+  background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--c) 45%,#0f0816) 0%,#0f0816 70%)}
+.hd{display:flex;align-items:center;gap:clamp(10px,1.4vw,20px);font:600 clamp(16px,2vw,32px)/1 "Barlow Condensed",sans-serif;color:#c9b8d6}
+.hd img{height:clamp(36px,5vw,72px);width:auto;border-radius:8px;background:#fff;padding:3px}
+.hd .club{color:#fff;font-size:1.35em;font-weight:700}
+.hd .sp{flex:1}
+.hd .clk{color:#fff;font-variant-numeric:tabular-nums}
+.grid{flex:1;display:grid;gap:clamp(10px,1.6vw,24px);grid-template-columns:repeat(var(--n),minmax(0,1fr));min-height:0}
+.tp{background:rgba(255,255,255,.06);border-radius:clamp(14px,2vw,28px);padding:clamp(12px,2.2vw,34px);display:flex;flex-direction:column;border:clamp(3px,.4vw,6px) solid transparent;position:relative;overflow:hidden;min-height:0}
+.tp.on{border-color:var(--a);background:rgba(255,255,255,.1)}
+.tp .nm{font:700 clamp(26px,4vw,68px)/1 "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;gap:12px;white-space:nowrap}
+.tp .nm span:first-child{overflow:hidden;text-overflow:ellipsis}
+.tp .lg{color:#c9b8d6;font-size:.75em;white-space:nowrap}.tp .lg b{color:#fff}
+.tp .rm{font-size:clamp(90px,17vw,320px);margin:auto 0;text-align:center;color:#fff}
+.tp.on .rm{color:var(--a)}
+.tp .co{text-align:center;font:700 clamp(22px,3.4vw,58px)/1.1 "Barlow Condensed",sans-serif;color:#7be3a9;min-height:1.1em}
+.tp .ft{display:flex;justify-content:space-between;gap:10px;font:600 clamp(16px,2vw,32px) "Barlow Condensed",sans-serif;color:#c9b8d6;margin-top:clamp(6px,1vw,16px);flex-wrap:wrap}
+.tp .ft b{color:#fff}
+.tp .thr{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--a);color:#1b1222;font:700 clamp(12px,1.3vw,20px) "Barlow Condensed",sans-serif;padding:2px 14px;border-radius:0 0 10px 10px;white-space:nowrap}
+.grid.four .tp .rm{font-size:clamp(56px,13vh,220px)}.grid.four .tp .nm{font-size:clamp(22px,3vw,48px)}
+.tstrip{background:rgba(255,255,255,.1);border-radius:12px;padding:6px 14px;color:#fff;white-space:nowrap;display:flex;gap:.5em;align-items:baseline;overflow:hidden}
+.tstrip b{color:var(--a);font-size:1.25em}.tstrip small{color:#c9b8d6;font-size:.7em}
+.tp .side{font:600 clamp(14px,1.6vw,26px) "Barlow Condensed",sans-serif;color:var(--a);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp .now{text-align:center;font:600 clamp(18px,2.4vw,40px) "Barlow Condensed",sans-serif;color:#fff}.tp .now b{color:var(--a)}
+.mb .p .n small.side{color:var(--a)}
+/* team scoreboard */
+.team{flex:1;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(10px,1.6vw,24px);min-height:0}
+.tbig{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(10px,2vw,40px);background:rgba(255,255,255,.07);border-radius:24px;padding:clamp(12px,2vw,30px)}
+.tbig .nm{font:700 clamp(30px,5vw,90px)/1 "Barlow Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbig .nm small{display:block;font-size:.35em;color:#c9b8d6}
+.tbig .nm:last-child{text-align:right}
+.tbig .sc{font-size:clamp(80px,13vw,240px);color:var(--a);white-space:nowrap}
+.glist{display:grid;gap:clamp(6px,.8vw,12px);grid-template-columns:repeat(var(--gc),minmax(0,1fr));align-content:start;overflow:hidden}
+.gr{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:clamp(8px,1vw,16px);align-items:center;background:rgba(255,255,255,.05);border-radius:14px;padding:clamp(6px,.9vw,14px) clamp(10px,1.2vw,18px);font:600 clamp(16px,1.9vw,32px)/1.1 "Barlow Condensed",sans-serif}
+.gr .k{color:#c9b8d6;font-size:.75em;white-space:nowrap}.gr .a{text-align:right}.gr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr .r{font-size:1.25em;color:#fff;white-space:nowrap;text-align:center;min-width:3.2em}
+.gr.live{outline:2px solid var(--red)}.gr.live .r{color:#ff8a8f}.gr .w{color:var(--a)}
+.fmt{text-align:center;font:600 clamp(16px,1.8vw,28px) "Barlow Condensed",sans-serif;color:#c9b8d6}
+/* several boards on one screen */
+.multi{flex:1;display:grid;gap:clamp(10px,1.4vw,20px);grid-template-columns:repeat(var(--cols),minmax(0,1fr));min-height:0}
+.mb{background:rgba(255,255,255,.06);border-radius:18px;padding:clamp(10px,1.4vw,22px);display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+.mb h3{margin:0;display:flex;justify-content:space-between;gap:8px;font:700 clamp(20px,2.4vw,40px)/1 "Barlow Condensed",sans-serif}
+.mb h3 span{color:#c9b8d6;font-size:.6em;align-self:center}
+.mb .p{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:clamp(4px,.8vw,12px) clamp(8px,1vw,16px);border-radius:12px;background:rgba(255,255,255,.05)}
+.mb .p.on{background:color-mix(in srgb,var(--a) 22%,transparent);outline:2px solid var(--a)}
+.mb .p .n{font:600 clamp(18px,2.2vw,38px)/1.05 "Barlow Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb .p .n small{display:block;color:#c9b8d6;font-size:.6em}
+.mb .p .num{font-size:clamp(40px,6vw,110px)}
+.mb .co{color:#7be3a9;font:600 clamp(14px,1.6vw,26px) "Barlow Condensed",sans-serif;text-align:right;min-height:1em}
+.mb .free{margin:auto;color:#c9b8d6;font:600 clamp(18px,2vw,32px) "Barlow Condensed",sans-serif}
+.wait{margin:auto;text-align:center;font:600 clamp(24px,3vw,48px) "Barlow Condensed",sans-serif;color:#c9b8d6}
+.ftr{display:flex;justify-content:space-between;font-size:clamp(11px,1vw,15px);color:#9d8aac}
+.ftr b{color:#fff}
+.shot{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,8,22,.9);text-align:center;animation:pop .45s ease-out;z-index:3;padding:20px}
+.shot h2{margin:0;font:700 clamp(60px,11vw,210px)/1 "Barlow Condensed",sans-serif;color:var(--a)}
+.shot p{margin:12px 0 0;font:600 clamp(22px,3vw,52px) "Barlow Condensed",sans-serif;color:#fff}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.fsb{position:fixed;right:12px;bottom:48px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;opacity:0;transition:opacity .3s;z-index:5}
+body.mouse .fsb{opacity:1}
+@media(max-aspect-ratio:1/1){.grid{grid-template-columns:minmax(0,1fr)!important}.tp .rm{font-size:clamp(80px,22vh,260px)}}
+</style>
+</head>
+<body>
+<div class="tv"><div class="hd"><img data-logo alt="" hidden><span class="club" data-club>DartsLive</span><span id="title"></span><span class="sp"></span><span class="tstrip" id="tstrip" hidden></span><span class="clk" id="clk"></span></div>
+ <div id="main" style="flex:1;display:flex;flex-direction:column;min-height:0"><div class="wait">Loading…</div></div>
+ <div class="ftr"><span id="conn">Connecting…</span><span>Powered by <b>DartsLive</b> · © 2026 Adrian Stillwell</span></div>
+</div>
+<button class="fsb" id="fsb">Full screen</button>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+{
+const {esc,$}=DL;
+const BOARD=parseInt(new URLSearchParams(location.search).get('board'),10)||0;
+let B=[],L={},seen={},shotT;
+const fmtOf=V=>(V.setsToWin>1?'Set '+V.setNo+' · ':'')+'Leg '+V.legNo+' · '+V.game+' · first to '+V.legsToWin+(V.setsToWin>1?' legs, '+V.setsToWin+' sets':' legs');
+function single(){const b=B.find(x=>x.id===BOARD),V=L[BOARD];$('title').textContent='· '+(b?b.name:'Board '+BOARD);
+  if(!V||!V.active){const nx=nextFor(BOARD);$('main').innerHTML=`<div class="wait">${nx?`Next on ${esc(b?b.name:'this board')}<br><span style="color:#fff;font-size:1.4em">Game ${esc(nx.g.seq)} · ${esc(DL.kindName(nx.g.size))}</span><br>${esc(nx.h)} v ${esc(nx.a)}`:`Waiting for a match on ${esc(b?b.name:'board '+BOARD)}…`}</div>`;return}
+  $('main').innerHTML=`<div class="grid ${V.players.length>2?'four':''}" style="--n:${V.players.length>2?2:V.players.length}">${V.players.map((P,i)=>`<div class="tp ${i===V.turn&&!V.done?'on':''}">${i===V.starter?'<span class="thr">Throws first</span>':''}
+   ${V.team?`<div class="side">${esc(i===0?V.team.home:V.team.away)}</div>`:''}<div class="nm"><span>${esc(P.name)}</span><span class="lg">${V.setsToWin>1?'Sets <b>'+esc(P.sets)+'</b> · ':''}Legs <b>${esc(P.legs)}</b></span></div>
+   <div class="rm num">${esc(P.rem)}</div>${P.now?`<div class="now">Next up <b>${esc(P.now)}</b></div>`:''}<div class="co">${P.rem<=170?esc(P.co):''}</div>
+   <div class="ft"><span>Avg <b>${esc(P.avg)}</b></span><span>Last <b>${esc(P.last||'–')}</b></span><span>Darts <b>${esc(P.d)}</b></span></div></div>`).join('')}</div>
+   <div class="fmt">${V.team?esc('Game '+V.team.seq+' · '+V.team.kind+' · '):''}${V.done?(V.team?'Game':'Match')+' finished · '+esc(V.winner||''):esc(fmtOf(V))}</div>`;
+  shot(BOARD,V,$('main').querySelector('.grid'));
+}
+function multi(){$('title').textContent='· Live darts';const a=B.filter(b=>b.active);
+  if(!a.length){$('main').innerHTML='<div class="wait">No boards set up yet.</div>';return}
+  const cols=a.length<=1?1:a.length<=4?2:3;
+  $('main').innerHTML=`<div class="multi" style="--cols:${cols}">${a.map(b=>{const V=L[b.id];
+    if(!V||!V.active){const nx=nextFor(b.id);return `<div class="mb"><h3>${esc(b.name)}</h3><div class="free">${nx?`Next: Game ${esc(nx.g.seq)} · ${esc(DL.kindName(nx.g.size))}<br><span style="color:#fff">${esc(nx.h)} v ${esc(nx.a)}</span>`:'Free'}</div></div>`}
+    return `<div class="mb" id="mb${b.id}"><h3>${esc(b.name)}<span>${esc((V.team?'Game '+V.team.seq+' '+V.team.kind+' · ':'')+(V.done?'Finished':fmtOf(V)))}</span></h3>${V.players.map((P,i)=>`<div class="p ${i===V.turn&&!V.done?'on':''}"><span class="n">${esc(P.name)}${V.team?`<small class="side">${esc(i===0?V.team.home:V.team.away)}${P.now?' · next up '+esc(P.now):''}</small>`:''}<small>${V.setsToWin>1?'Sets '+esc(P.sets)+' · ':''}Legs ${esc(P.legs)} · Avg ${esc(P.avg)}</small></span><span class="num">${esc(P.rem)}</span></div>`).join('')}
+    <div class="co">${(()=>{const P=V.players[V.turn];return P&&!V.done&&P.rem<=170?esc(P.co):''})()}</div></div>`}).join('')}</div>`;
+  a.forEach(b=>{const el=$('mb'+b.id);if(el)shot(b.id,L[b.id],el)});
+}
+function shot(id,V,host){const e=V&&V.event;
+  if(seen[id]===undefined){seen[id]=e?e.id:0;return}   // don't replay old banners on load
+  if(!e||!host)return;
+  if(e.id===seen[id]||Date.now()-e.id>30000)return;seen[id]=e.id;
+  const d=document.createElement('div');d.className='shot';d.innerHTML=`<div><h2>${esc(e.title)}</h2><p>${esc(e.sub)}</p></div>`;
+  (BOARD?document.querySelector('.tv'):host).appendChild(d);if(!BOARD)host.style.position='relative';setTimeout(()=>d.remove(),BOARD?7000:6000)}
+const TEAMV=new URLSearchParams(location.search).has('team');let T=null,CL={};
+function strip(){const el=$('tstrip');if(!T||TEAMV){el.hidden=true;return}const s=DL.teamScore(T.games,T.match);
+  el.innerHTML=`${esc(CL.name||'Home')} <b>${s.home} – ${s.away}</b> ${esc(T.match.opponent)}${T.match.title?' <small>'+esc(T.match.title)+'</small>':''}`;el.hidden=false}
+function teamView(){$('title').textContent='· Team match';
+  if(!T){$('main').innerHTML='<div class="wait">No team match is live.</div>';return}
+  const s=DL.teamScore(T.games,T.match),m=T.match,hn=CL.name||'Home',lab=(a,f)=>{a=(a||[]).filter(Boolean);return a.length?a.join(' & '):f};
+  $('main').innerHTML=`<div class="team"><div class="tbig"><div class="nm"><small>Home</small>${esc(hn)}</div><div class="sc num">${s.home}–${s.away}</div><div class="nm"><small>${esc(m.title||'Visitors')}</small>${esc(m.opponent)}</div></div>
+   <div class="glist" style="--gc:${T.games.length>8?2:1}">${T.games.map(g=>{const V=g.status==='live'?L[g.board]:null;
+     const r=g.status==='done'?`${g.home_legs}–${g.away_legs}`:g.status==='live'?(V&&V.active&&V.team?`${V.players[0].legs}–${V.players[1].legs}`:`${g.home_legs}–${g.away_legs}`):'v';
+     const bd=g.status==='pending'?g.planned_board:g.board;
+     return `<div class="gr ${g.status}"><span class="k">${g.seq}. ${esc(DL.kindName(g.size))}${bd?' · B'+esc(bd):''}</span><span class="${g.winner==='home'?'w':''}">${esc(lab(g.home_players,hn))}</span><span class="r num">${esc(r)}</span><span class="a ${g.winner==='away'?'w':''}">${esc(lab(g.away_players,m.opponent))}</span></div>`}).join('')}</div></div>`}
+function nextFor(id){if(!T)return null;const g=T.games.filter(g=>g.status==='pending'&&g.planned_board===id).sort((a,b)=>a.seq-b.seq)[0];if(!g)return null;
+  const lab=(a,f)=>{a=(a||[]).filter(Boolean);return a.length?a.join(' & '):f};return {g,h:lab(g.home_players,CL.name||'Home'),a:lab(g.away_players,T.match.opponent)}}
+const draw=()=>{strip();TEAMV?teamView():BOARD?single():multi()};
+async function loadTeam(){try{T=await DL.liveTeam()}catch(e){}draw()}
+async function load(){try{B=await DL.boards();(await DL.live()).forEach(r=>L[r.board]=r.view);draw();$('conn').textContent='Live'}catch(e){$('conn').textContent='Reconnecting…'}}
+(async()=>{
+  if(!DL.ok){$('main').innerHTML='<div class="wait">DartsLive isn’t connected to its database yet (see config.js).</div>';return}
+  CL=await DL.club()||{};await load();loadTeam();
+  DL.watch('team_games',()=>loadTeam());DL.watch('team_matches',()=>loadTeam());setInterval(loadTeam,30000);
+  DL.subscribe(r=>{if(!r.board)return;L[r.board]=r.view;draw();$('conn').textContent='Live'});
+  setInterval(load,30000);                       // safety net if the live link drops
+  setInterval(()=>DL.club(),300000);
+})();
+const tick=()=>$('clk').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});tick();setInterval(tick,10000);
+let mt;document.addEventListener('mousemove',()=>{document.body.classList.add('mouse');clearTimeout(mt);mt=setTimeout(()=>document.body.classList.remove('mouse'),3000)});
+document.addEventListener('touchstart',()=>{document.body.classList.add('mouse');clearTimeout(mt);mt=setTimeout(()=>document.body.classList.remove('mouse'),4000)},{passive:true});
+$('fsb').onclick=DL.fullscreen;
+DL._wantAwake=true;DL.keepAwake();
+}
+</script>
+</body>
+</html>

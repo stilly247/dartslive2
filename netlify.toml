@@ -1,7 +1,7 @@
 [build]
-  # Plain HTML site: no build step. This overrides any build command set in the Netlify dashboard.
+  # Plain HTML site: no build step. The site's pages live in /public.
   command = "echo DartsLive needs no build"
-  publish = "."
+  publish = "public"
 
 # Always fetch the latest pages and scripts, so tablets and TVs pick up updates
 [[headers]]

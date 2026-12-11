@@ -11,6 +11,11 @@ Live darts scoring for clubs. Tablets score at each oche; TVs show the boards li
 | `score.html?board=1` | Tablet at the oche | Board PIN, then 301/501/701 scoring, legs and sets, checkouts, stats, undo |
 | `tv.html?board=1` | TV for one board | Big live scoreboard with "Game shot" banners |
 | `tv.html` | TV for the room | Every board on one screen |
+| `team.html` | Captain | Team matches: home club v visitors, mixed singles / pairs / triples games, squad list |
+| `tv.html?team` | TV | Big team scoreboard with every game's result |
+| `results.html` | Anyone | Team matches with every game, then each player's stats for both teams; other matches below |
+| `help.html` | Anyone | How-to for scorers (`#scorers`) and for admins & captains (`#admins`) |
+| `links.html` | Anyone | Every TV, tablet and page link with open, copy and share buttons |
 | `admin.html` | Club admin | Club name, colours, logo, boards and their PINs, admin PIN, all the links |
 
 ## Set up (about 10 minutes)
@@ -19,11 +24,11 @@ Live darts scoring for clubs. Tablets score at each oche; TVs show the boards li
 `config.js` is filled in. Start at step 3.
 
 1. **Database** – create a new Supabase project. Open *SQL Editor → New query*, paste all of
-   `supabase/schema.sql` and press *Run*.
+   `supabase/schema.sql` and press *Run*, then do the same with `supabase/team.sql`, `supabase/captains.sql`, `supabase/allocation.sql` and `supabase/scoring.sql`.
 2. **Connect the site** – in Supabase open *Project Settings → API* and copy the **Project URL** and the
    **publishable (anon) key** into `config.js`. The publishable key is safe to put in the site; PINs are
    checked inside the database.
-3. **Publish** – push this folder to GitHub and link the repo to a new Netlify site (or drag the folder
+3. **Publish** – push this folder to GitHub (the site itself is in `public/`) and link the repo to a new Netlify site (or drag the folder
    onto Netlify). No build step is needed.
 4. **First visit to `admin.html`** – choose the admin PIN. Do this straight after publishing: until an
    admin PIN exists, the first person to open the page can set it.
@@ -49,3 +54,24 @@ Live darts scoring for clubs. Tablets score at each oche; TVs show the boards li
 
 Give them their own Supabase project and Netlify site, run the same schema, and they set their own
 name, colours and logo in Admin. Screens show the club's name first and "Powered by DartsLive".
+
+## Team matches
+
+- The home club (its name from Admin) is always the home team. Captains open `team.html` with their own PIN
+  (added under Admin → Captains, where they can be turned off or removed) or the admin PIN.
+- Add the visiting team, then any mix of games: singles, pairs, triples or bigger teams, each with its own
+  game (301/501/701), legs to win and points for a win (1 by default). Names can be left blank and entered on
+  the tablet when the game starts; home names are offered from the squad list.
+- On a tablet, *Play a team game* (or *Menu → Team game*) lists the games still to play. Several games can run
+  at once on different boards. In pairs and triples the players throw in turn, in the order listed.
+- The team score updates as each game finishes, on the home page, the TV header and `tv.html?team`.
+- *Replay* on the team page puts a game back to "to play" if it was started by mistake.
+- **Board allocation:** on the team page each game has a *Board* (or *Any board*). *Share games across boards*
+  spreads the games out evenly; tweak any of them, then *Save match*. Tablets show *Start game N* for the next game
+  on their board and won't start a game that's been put on another board. Free boards on the TVs show what's next.
+- **Scoring:** Admin → Scoring sets the club defaults: points for winning and losing a game (the team score) and
+  match win / draw / loss points (e.g. league points). Each team match copies them, and captains can change them
+  under *Scoring* on that match, or change a played game's points afterwards.
+- **Squad import:** on Team matches → Squad, *Choose file…* reads an Excel (.xlsx/.xls/.ods) or CSV file. It picks
+  up a *Name*/*Player* column or *First name* + *Surname*; you can choose another column or sheet, preview the names,
+  then *Add to squad* (skips names already there) or *Replace squad*, and *Save squad*. A template CSV is offered.

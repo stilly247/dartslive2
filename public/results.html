@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Results</title>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5a2a82">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.list{display:grid;gap:10px;margin-top:12px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:#fff;width:100%;text-align:left;min-height:72px;cursor:pointer}
+.mrow:hover{border-color:var(--c)}
+.mrow .n{font:700 clamp(20px,3vw,28px)/1.05 "Barlow Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .n small{display:block;font:400 13px Inter,sans-serif;color:var(--mute);white-space:normal}
+.mrow .n:last-child{text-align:right}
+.mrow .s{font:700 clamp(30px,5vw,44px)/1 "Barlow Condensed",sans-serif;color:var(--c);white-space:nowrap;text-align:center}
+.mrow .s small{display:block;font:600 11px Inter,sans-serif;color:var(--mute)}
+.w{color:var(--ok)}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--mute)}
+.tag.live{background:var(--red);color:#fff}
+.sb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;background:var(--c);color:#fff;border-radius:18px;padding:16px 20px;margin:12px 0 14px}
+.sb .t{font:700 clamp(22px,4vw,38px)/1.05 "Barlow Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis}
+.sb .t small{display:block;font:600 13px Inter,sans-serif;opacity:.8}
+.sb .t:last-child{text-align:right}
+.sb .n{font:700 clamp(44px,8vw,76px)/1 "Barlow Condensed",sans-serif;color:var(--a);white-space:nowrap}
+.sb .mp{grid-column:1/-1;text-align:center;font:600 15px Inter,sans-serif;opacity:.9}
+.res .won{color:var(--ok);font-weight:600}
+td.l{text-align:left;white-space:normal}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));margin-top:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+</style>
+</head>
+<body>
+<header class="top"><img data-logo alt="" hidden><div class="t"><b data-club>DartsLive</b><span>Results</span></div></header>
+<main class="wrap">
+ <section id="listView">
+  <h2>Results</h2><div class="mute">Team matches first – tap one for every game and each player’s stats.</div>
+  <h3 style="margin-top:18px">Team matches</h3><div class="list" id="teams"><div class="mute">Loading…</div></div>
+  <div class="card" style="margin-top:18px"><h3>Other matches</h3><div class="scroll"><table class="stack" id="others"><tr><td class="mute">No other results yet.</td></tr></table></div></div>
+ </section>
+ <section id="detailView" class="hide">
+  <div class="bar"><button class="ghost" id="back">← All results</button><span id="dShare"></span></div>
+  <div class="sb" id="dSb"></div>
+  <div class="card"><h3>Games</h3><div class="scroll"><table class="stack res" id="dGames"></table></div></div>
+  <div class="two"><div class="card"><h3 id="hHome">Home players</h3><div class="scroll"><table id="pHome"></table></div></div>
+   <div class="card"><h3 id="hAway">Visiting players</h3><div class="scroll"><table id="pAway"></table></div></div></div>
+  <p class="mute" style="font-size:13px">Averages are 3-dart averages. In pairs and triples each player’s own darts are counted.</p>
+ </section>
+</main>
+<footer class="foot">Powered by <b>DartsLive</b> · © 2026 Adrian Stillwell</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){const t=c.closest('table');if(!t||!t.rows[0])continue;let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=t.rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+</script>
+<script>
+{
+const {esc,$}=DL;let CL={},MS=[],GS=[],open=null;
+const day=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const lab=(a,f)=>{a=(a||[]).filter(Boolean);return a.length?a.join(' & '):f};
+const hn=()=>CL.name||'Home';
+DL.nav('results');
+
+async function load(){
+  const [{data:m},{data:g},{data:r}]=await Promise.all([
+    DL.sb.from('team_matches').select('*').order('played_on',{ascending:false}),
+    DL.sb.from('team_games').select('*').order('seq'),
+    DL.sb.from('results').select('board,played_at,game,summary').order('played_at',{ascending:false}).limit(100)]);
+  MS=(m||[]).filter(x=>x.status!=='setup'||(g||[]).some(y=>y.match_id===x.id&&y.status!=='pending'));GS=g||[];
+  const by=id=>GS.filter(x=>x.match_id===id);
+  $('teams').innerHTML=MS.length?MS.map(x=>{const s=DL.teamScore(by(x.id),x),gs=by(x.id),done=gs.filter(y=>y.status==='done').length;
+    return `<button class="mrow" data-id="${esc(x.id)}"><span class="n"><small>${esc(day(x.played_on))}${x.title?' · '+esc(x.title):''}</small><span class="${s.home>s.away&&x.status==='done'?'w':''}">${esc(hn())}</span></span>
+     <span class="s">${s.home}–${s.away}<small>${x.status==='live'?'<span class="tag live">Live</span>':x.status==='done'?(()=>{const mp=DL.matchPoints(s,x);return 'Final · pts '+mp.home+'–'+mp.away})():done+'/'+gs.length+' games'}</small></span>
+     <span class="n"><small>${gs.length} game${gs.length===1?'':'s'}</small><span class="${s.away>s.home&&x.status==='done'?'w':''}">${esc(x.opponent)}</span></span></button>`}).join(''):'<div class="card mute">No team matches played yet.</div>';
+  const o=(r||[]).filter(x=>!(x.summary&&x.summary.team));
+  if(o.length)$('others').innerHTML='<thead><tr><th>Result</th><th>Score</th><th>Avgs</th><th>Game</th><th>When</th></tr></thead><tbody>'+o.slice(0,40).map(x=>{const s=x.summary||{},d=new Date(x.played_at);
+    return `<tr><td class="l"><b>${esc(s.winner)}</b> beat ${esc((s.losers||[]).join(', '))}</td><td>${esc(s.score)}</td><td>${esc((s.players||[]).map(p=>p.avg).join(' / '))}</td><td>${esc(x.game)}</td><td>${esc(d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</td></tr>`}).join('')+'</tbody>';
+  if(open)detail(open);
+}
+$('teams').addEventListener('click',e=>{const b=e.target.closest('.mrow');if(b){detail(b.dataset.id);scrollTo(0,0)}});
+$('back').onclick=()=>{open=null;$('detailView').classList.add('hide');$('listView').classList.remove('hide')};
+
+function players(gs,side){
+  const P={};const get=n=>P[n]=P[n]||{name:n,p:0,w:0,lf:0,la:0,pts:0,darts:0,avgs:[],t100:0,t140:0,t180:0,hico:0,co:0};
+  gs.filter(g=>g.status==='done').forEach(g=>{const i=side==='home'?0:1,names=(side==='home'?g.home_players:g.away_players)||[],sp=((g.summary||{}).players||[])[i]||{};
+    const lf=side==='home'?g.home_legs:g.away_legs,la=side==='home'?g.away_legs:g.home_legs,won=g.winner===side;
+    names.filter(Boolean).forEach(n=>{const x=get(n);x.p++;if(won)x.w++;x.lf+=lf;x.la+=la;const m=(sp.ms||{})[n];
+      if(m){x.pts+=m.pts;x.darts+=m.darts;x.t100+=m.t100;x.t140+=m.t140;x.t180+=m.t180;x.hico=Math.max(x.hico,m.hico);x.co+=m.legs}
+      else if(names.length===1){if(sp.avg&&sp.avg!=='–')x.avgs.push(+sp.avg);x.t100+=sp.t100||0;x.t140+=sp.t140||0;x.t180+=sp.t180||0;x.hico=Math.max(x.hico,sp.hico||0)}})});
+  return Object.values(P).map(x=>({...x,avg:x.darts?(x.pts/x.darts*3):x.avgs.length?x.avgs.reduce((a,b)=>a+b,0)/x.avgs.length:null}))
+    .sort((a,b)=>b.w-a.w||(b.avg||0)-(a.avg||0));
+}
+function ptable(list){if(!list.length)return '<tbody><tr><td class="mute">No finished games yet.</td></tr></tbody>';
+  return '<thead><tr><th>Player</th><th>Played</th><th>Won</th><th>Legs</th><th>Avg</th><th>100+</th><th>140+</th><th>180</th><th>High CO</th></tr></thead><tbody>'+
+    list.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${x.p}</td><td>${x.w}</td><td>${x.lf}–${x.la}</td><td>${x.avg==null?'–':x.avg.toFixed(1)}</td><td>${x.t100}</td><td>${x.t140}</td><td>${x.t180}</td><td>${x.hico||'–'}</td></tr>`).join('')+'</tbody>'}
+function detail(id){const m=MS.find(x=>x.id===id);if(!m)return;open=id;const gs=GS.filter(x=>x.match_id===id).sort((a,b)=>a.seq-b.seq),s=DL.teamScore(gs,m);
+  $('listView').classList.add('hide');$('detailView').classList.remove('hide');
+  $('dSb').innerHTML=`<div class="t"><small>${esc(day(m.played_on))}</small>${esc(hn())}</div><div class="n">${s.home} – ${s.away}</div><div class="t"><small>${esc(m.title||(m.status==='live'?'Live':'Team match'))}</small>${esc(m.opponent)}</div>`+(m.status==='done'||gs.some(g=>g.status==='done')?(()=>{const mp=DL.matchPoints(s,m);return `<div class="mp">${m.status==='done'?'Result':'So far'}: ${mp.res==='draw'?'Draw':esc(mp.res==='home'?hn():m.opponent)+' win'} · match points ${mp.home}–${mp.away}${m.game_loss_points?` · ${m.game_loss_points} pt${m.game_loss_points>1?'s':''} per game lost`:''}</div>`})():'');
+  $('dGames').innerHTML='<thead><tr><th>Game</th><th>'+esc(hn())+'</th><th>Legs</th><th>'+esc(m.opponent)+'</th><th>Points</th></tr></thead><tbody>'+gs.map(g=>{
+    const legs=g.status==='pending'?'–':`${g.home_legs}–${g.away_legs}`,pts=g.status!=='done'?(g.status==='live'?'<span class="tag live">Live</span>':'To play'):g.winner?(g.winner==='home'?esc(hn()):esc(m.opponent))+' +'+g.points+(m.game_loss_points?` <span class="mute">(${g.winner==='home'?esc(m.opponent):esc(hn())} +${m.game_loss_points})</span>`:''):'Drawn';
+    return `<tr><td>${g.seq}. ${esc(DL.kindName(g.size))}</td><td class="${g.winner==='home'?'won':''}">${esc(lab(g.home_players,'tba'))}</td><td>${legs}</td><td class="${g.winner==='away'?'won':''}">${esc(lab(g.away_players,'tba'))}</td><td>${pts}</td></tr>`}).join('')+'</tbody>';
+  $('hHome').textContent=hn()+' players';$('hAway').textContent=m.opponent+' players';
+  $('pHome').innerHTML=ptable(players(gs,'home'));$('pAway').innerHTML=ptable(players(gs,'away'));
+  $('dShare').innerHTML='';
+}
+(async()=>{if(!DL.ok){$('teams').innerHTML='<div class="card err">Not connected – see config.js</div>';return}
+  CL=await DL.club()||{};await load();DL.watch('team_games',()=>load());DL.watch('team_matches',()=>load())})();
+}
+</script>
+</body>
+</html>

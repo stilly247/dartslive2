@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help</title>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5a2a82">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.tabs{display:flex;gap:6px;margin:4px 0 16px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:3}
+.tabs a{flex:1;text-align:center;text-decoration:none;font-weight:600;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--soft);color:var(--c)}
+.tabs a[aria-selected=true]{background:var(--c);color:#fff}
+.help{max-width:820px;margin:0 auto}
+.lead{font-size:17px;margin:0 0 14px}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+summary{cursor:pointer;list-style:none;padding:14px 16px;font:700 21px/1.15 "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:600 24px Inter,sans-serif;color:var(--c)}
+details[open] summary::after{content:"–"}
+details>div{padding:0 16px 14px}
+details ol,details ul{padding-left:22px;margin:6px 0}
+details li{margin:4px 0}
+details table{margin:8px 0}
+td,th{white-space:normal}
+.k{display:inline-block;background:var(--soft);border-radius:6px;padding:0 6px;font-weight:600;white-space:nowrap}
+.pins{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:0 0 14px}
+.pins div{background:var(--c);color:#fff;border-radius:14px;padding:12px 14px}
+.pins b{display:block;font:700 22px "Barlow Condensed",sans-serif;color:var(--a)}
+.pins span{font-size:14px;opacity:.9}
+</style>
+</head>
+<body>
+<header class="top"><img data-logo alt="" hidden><div class="t"><b data-club>DartsLive</b><span>Help</span></div></header>
+<main class="wrap help">
+ <h2>Help</h2>
+ <nav class="tabs" role="tablist" aria-label="Who is this for"><a href="#scorers" role="tab" id="t-scorers">Scorers &amp; players</a><a href="#admins" role="tab" id="t-admins">Admins &amp; captains</a></nav>
+
+ <section id="p-scorers" role="tabpanel" aria-labelledby="t-scorers">
+  <p class="lead">Each board has a tablet. The scorer types each player's three-dart total; the TVs and website update straight away. You only need the <b>board PIN</b> – ask a captain.</p>
+  <details open><summary>Set up a tablet (once)</summary><div><ol>
+   <li>Open <b>score.html</b> on this site in the tablet's browser.</li>
+   <li>Tap the board the tablet sits at, e.g. <span class="k">Board 2</span>.</li>
+   <li>Enter that board's PIN and tap <span class="k">Start scoring</span>.</li>
+   <li>Add it to the home screen – iPad: Share → <i>Add to Home Screen</i>; Android: ⋮ → <i>Add to Home screen</i>.</li>
+   <li>Tap <span class="k">Full screen</span> at the top.</li></ol>
+   <p class="mute">Move the tablet to another board with <span class="k">Menu → Change board</span>. <span class="k">Menu → Lock tablet</span> forgets the PIN.</p></div></details>
+  <details><summary>Play a team game</summary><div><ol>
+   <li>The purple banner shows <i>Next on this board: Game 2 · Singles</i>. Tap <span class="k">Start game 2</span> (or <span class="k">All games</span>).</li>
+   <li>Check or type the player names – every name is needed. Turpin's names are suggested as you type.</li>
+   <li>Choose who throws first and whether it's double out, then <span class="k">Start game</span>.</li></ol>
+   <p><b>Pairs and triples:</b> enter players in throwing order. The tablet takes turns for you and shows <i>Next up: Sue</i>.</p>
+   <p>When the game is won, tap <span class="k">Next team game</span>. Games put on another board show <i>For board 3</i> and can't be started here.</p></div></details>
+  <details><summary>Score a visit</summary><div><ol>
+   <li>Type the three-dart total, e.g. <span class="k">8</span> <span class="k">5</span>, then <span class="k">Enter</span> – or tap a quick score (26, 41, 45, 60, 81, 85, 95, 100, 140, 180).</li>
+   <li>Nothing scored? Tap <span class="k">Bust / no score</span>.</li>
+   <li>Mistake? Tap <span class="k">Undo last visit</span> as often as needed.</li></ol>
+   <table><thead><tr><th>Situation</th><th>What happens</th></tr></thead><tbody>
+    <tr><td>Below zero, or leaves 1</td><td>Bust – the score goes back</td></tr>
+    <tr><td>A total you can't throw (e.g. 179)</td><td>Refused, with a message</td></tr>
+    <tr><td>170 or less left</td><td>A checkout route shows, e.g. T20 · T20 · Bull</td></tr>
+    <tr><td>Checking out</td><td>Enter the finishing total, then tap how many darts</td></tr>
+    <tr><td>Leg won</td><td><i>Game shot</i>; the other side throws first next leg</td></tr></tbody></table></div></details>
+  <details><summary>A friendly match</summary><div>
+   <p>On <span class="k">Menu → New match</span>: pick 301/501/701, 1–4 players, legs and sets, double out/in, then <span class="k">Game on</span>. Results appear under <i>Other matches</i> on the Results page.</p></div></details>
+  <details><summary>TVs and following live</summary><div>
+   <p>No PIN needed to watch. On the tablet, <span class="k">Big screen link</span> gives the TV links with Copy and Share buttons.</p>
+   <ul><li><b>tv.html</b> – all boards on one TV</li><li><b>tv.html?board=1</b> – one board</li><li><b>tv.html?team</b> – team match scoreboard</li><li><b>Results</b> – every team match by game and by player</li></ul>
+   <p class="mute">On a TV, open the link and tap Full screen (move the mouse to show it).</p></div></details>
+  <details><summary>If something goes wrong</summary><div><table><thead><tr><th>Problem</th><th>What to do</th></tr></thead><tbody>
+   <tr><td>Wrong score entered</td><td><span class="k">Undo last visit</span>, then enter it again</td></tr>
+   <tr><td>PIN not right / too many tries</td><td>Check the board; ask a captain. After 8 wrong tries wait 10 minutes</td></tr>
+   <tr><td>“Board in use”</td><td>Another tablet is scoring it. <span class="k">Take over</span> only if that tablet has stopped</td></tr>
+   <tr><td>Red dot at the top</td><td>Offline – keep scoring; scores are sent when the signal returns</td></tr>
+   <tr><td>Tablet died mid-game</td><td>Open the same board on another tablet, enter the PIN, tap <span class="k">Carry on</span></td></tr>
+   <tr><td>Started the wrong team game</td><td>Tell the captain – they put it back to be played</td></tr></tbody></table></div></details>
+ </section>
+
+ <section id="p-admins" role="tabpanel" aria-labelledby="t-admins" hidden>
+  <p class="lead">Admins set up the club, boards and captains. Captains run the squad and team matches. Turpin's are always the home team.</p>
+  <div class="pins"><div><b>Admin PIN</b><span>Admin page – club, scoring, captains, boards. Also works on Team matches.</span></div>
+   <div><b>Captain PIN</b><span>Each captain's own. Team matches: squad, games, boards, points.</span></div>
+   <div><b>Board PIN</b><span>Scoring on that board's tablet.</span></div></div>
+  <details open><summary>First-time setup (admin)</summary><div><ol>
+   <li><b>Admin PIN</b> – chosen the first time Admin is opened. Do it straight away: until it's set, whoever opens Admin first can set it.</li>
+   <li><b>Club</b> – name, colours, website, logo → <span class="k">Save club</span>.</li>
+   <li><b>Scoring</b> – game win/loss points (team score) and match win/draw/loss points (e.g. league points) → <span class="k">Save scoring</span>.</li>
+   <li><b>Captains</b> – add each with their own PIN. <span class="k">Turn off</span> stops a PIN at once.</li>
+   <li><b>Boards</b> – give each a PIN (4+ digits) → <span class="k">Save</span>. <span class="k">Clear screen</span> blanks a board's TV.</li></ol></div></details>
+  <details><summary>Squad and importing from Excel or CSV</summary><div><ol>
+   <li><span class="k">Team matches → Squad</span>: type one name per line, or tap <span class="k">Choose file…</span> for .xlsx, .xls, .ods or .csv.</li>
+   <li>It finds a <i>Name</i>/<i>Player</i> column or joins <i>First name</i> + <i>Surname</i>. Change the column or sheet if needed.</li>
+   <li><span class="k">Add to squad</span> (skips names already there) or <span class="k">Replace squad</span>, then <span class="k">Save squad</span>.</li></ol>
+   <p class="mute">A template CSV is offered on the same screen.</p></div></details>
+  <details><summary>Set up a team match</summary><div><ol>
+   <li><span class="k">Team matches → New team match</span>: visiting team, competition, date.</li>
+   <li>Add games: <span class="k">+ Singles</span>, <span class="k">+ Pairs</span>, <span class="k">+ Triples</span>, <span class="k">+ Team of 4</span> – any mix. Set game (301/501/701), legs to win and points for a win.</li>
+   <li>Names can be left blank and filled in on the tablet.</li>
+   <li><b>Boards:</b> pick a board per game, or tap <span class="k">Share games across boards</span>.</li>
+   <li><b>Scoring</b> (folded section) changes this match's loss and match points.</li>
+   <li><span class="k">Save match</span>.</li></ol></div></details>
+  <details><summary>On match night</summary><div><ul>
+   <li>Tablets show the next game for their board; TVs show the team score and what's next on each board.</li>
+   <li>To move a game that hasn't started, change its Board and <span class="k">Save match</span>.</li>
+   <li>Wrong game started? <span class="k">Replay</span> on that game (tap twice), then <span class="k">Menu → New match</span> on the tablet.</li>
+   <li>Points wrong on a played game? Change its <i>Points for win</i> – the score updates at once.</li>
+   <li>At the end tap <span class="k">Mark match finished</span> so Results shows the final match points.</li></ul></div></details>
+  <details><summary>Results and links</summary><div>
+   <p><b>Results</b> shows each team match by game, then each player's stats for both teams. <b>Screens &amp; links</b> has every TV, tablet and page link with Open, Copy and Share buttons.</p></div></details>
+  <details><summary>Troubleshooting</summary><div><table><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody>
+   <tr><td>A captain has left</td><td>Admin → Captains → Turn off or Remove</td></tr>
+   <tr><td>A board PIN got out</td><td>Admin → Boards → new PIN → Save; tablets ask for it</td></tr>
+   <tr><td>A TV shows an old match</td><td>Admin → Boards → Clear screen</td></tr>
+   <tr><td>“Wrong PIN” on Team matches after a change</td><td>Sign out and back in</td></tr>
+   <tr><td>A tablet can't start a game</td><td>It's on another board – move it, or play it there</td></tr></tbody></table></div></details>
+ </section>
+</main>
+<footer class="foot">Powered by <b>DartsLive</b> · © 2026 Adrian Stillwell</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+{
+DL.nav('help');if(DL.ok)DL.club();
+function show(){const a=location.hash==='#admins';
+  document.getElementById('p-admins').hidden=!a;document.getElementById('p-scorers').hidden=a;
+  document.getElementById('t-admins').setAttribute('aria-selected',a);document.getElementById('t-scorers').setAttribute('aria-selected',!a)}
+window.addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>
